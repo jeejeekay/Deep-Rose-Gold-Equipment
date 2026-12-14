@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "deeprosegold",
+  "version": "${version}",
+  "name": "Deep Rose Gold",
+  "description": "Upgrades Rose Gold Equipment's tools and armor to deep rose gold: echo shards, the warden's sonic boom and echolocation. Requires Rose Gold Equipment.",
+  "authors": [
+    "igobyjake"
+  ],
+  "contact": {
+    "sources": "https://github.com/jeejeekay/deep-rose-gold-equipment"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.igobyjake.deeprosegold.deeprosegold"
+    ],
+    "client": [
+      "net.igobyjake.deeprosegold.deeprosegoldclient"
+    ],
+    "modmenu": [
+      "net.igobyjake.deeprosegold.config.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "deeprosegold.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.2",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*",
+    "rosegoldequipment": ">=1.11.0"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "cloth-config": "*"
+  }
+}

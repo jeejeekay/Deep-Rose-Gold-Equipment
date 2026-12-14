@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "minecraft:cobbled_deepslate",
+    "C": "minecraft:sculk",
+    "T": "deeprosegold:deep_rose_smithing_template"
+  },
+  "pattern": [
+    "ATA",
+    "ACA",
+    "AAA"
+  ],
+  "result": {
+    "count": 2,
+    "id": "deeprosegold:deep_rose_smithing_template"
+  }
+}
