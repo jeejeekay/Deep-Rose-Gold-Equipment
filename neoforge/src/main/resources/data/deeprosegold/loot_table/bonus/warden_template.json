@@ -1,0 +1,14 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "deeprosegold:deep_rose_smithing_template",
+          "weight": 100
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "deeprosegold:deep_rose_gold_ingot",
+  "base": "rosegoldequipment:rose_golden_helmet",
+  "result": {
+    "id": "deeprosegold:deep_rose_golden_helmet"
+  },
+  "template": "deeprosegold:deep_rose_smithing_template"
+}

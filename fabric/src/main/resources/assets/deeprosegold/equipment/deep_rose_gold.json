@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "deeprosegold:deep_rose_gold"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "deeprosegold:deep_rose_gold"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "deeprosegold:deep_rose_gold"
+      }
+    ]
+  }
+}

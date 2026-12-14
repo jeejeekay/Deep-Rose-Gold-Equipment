@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:echo_shard",
+    "minecraft:echo_shard",
+    "minecraft:echo_shard",
+    "minecraft:echo_shard",
+    "rosegoldequipment:rose_gold_ingot",
+    "rosegoldequipment:rose_gold_ingot",
+    "rosegoldequipment:rose_gold_ingot",
+    "rosegoldequipment:rose_gold_ingot",
+    "minecraft:resin_clump"
+  ],
+  "result": {
+    "count": 4,
+    "id": "deeprosegold:deep_rose_gold_ingot"
+  }
+}
