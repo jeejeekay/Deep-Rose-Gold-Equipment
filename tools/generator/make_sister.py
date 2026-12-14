@@ -6,6 +6,8 @@ sys.path[:0] = ['/home/claude/sister', '/home/claude/sister/tpl']
 from mods import MODS, TOOLS, ARMOR, TOOL_TAGS
 import common, configs, loader, tests
 from PIL import Image
+sys.path.insert(0, '/home/claude/sister')
+import retex
 
 MOD, BR = sys.argv[1], sys.argv[2]
 m = MODS[MOD]; P = m['prefix']; U = P.upper(); Mod = m['short']
@@ -70,7 +72,7 @@ d['description'] = m['desc']
 if KIND == 'deep':
     d['entrypoints']['client'] = [f'net.igobyjake.{MOD}.{MOD}client']; d['mixins'] = [f'{MOD}.mixins.json']
 else:
-    d['entrypoints'].pop('client', None); d.pop('mixins', None)
+    d['entrypoints']['client'] = [f'net.igobyjake.{MOD}.{MOD}client']; d.pop('mixins', None)
 open(p, 'w').write(json.dumps(d, indent=2) + '\n')
 # workflow: also check the client mixin targets exist (they only matter on a real client)
 p = f'{OUT}/.github/workflows/build.yml'; s = open(p).read()
@@ -106,27 +108,28 @@ for L in ['neoforge', 'fabric']:
     if KIND == 'deep':
         w(pkg(L, 'effect/SonicCounter.java'), fill(common.SONIC))
         w(pkg(L, 'client/Echolocation.java'), fill(common.ECHO))
+        w(pkg(L, 'effect/DeepVisionEffect.java'), fill(common.DEEP_VISION_EFFECT))
         w(pkg(L, 'mixin/EntityGlowMixin.java'), fill(common.GLOW_MIXIN))
         w(f'{L}/src/main/resources/{MOD}.mixins.json', json.dumps({
             "required": True, "package": f"net.igobyjake.{MOD}.mixin", "compatibilityLevel": "JAVA_21",
             "mixins": [], "client": ["EntityGlowMixin"], "injectors": {"defaultRequire": 1}}, indent=2) + '\n')
     else:
         w(pkg(L, 'effect/Deflect.java'), fill(common.DEFLECT))
+        w(pkg(L, 'client/SneakCreak.java'), fill(common.SNEAK_CREAK))
 w(pkg('neoforge', 'config/ModConfigs.java'), configs.neo_configs(m, MOD, Mod, cfg_type, cfg_file))
 w(pkg('neoforge', 'item/ModCreativeModeTabs.java'), loader.neo_tabs(m, MOD, U))
-w(pkg('neoforge', 'effect/ModEffects.java'), loader.neo_effects(MOD))
-w(pkg('neoforge', f'{MOD}.java'), loader.neo_main(m, MOD, KIND, cfg_file))
+w(pkg('neoforge', 'effect/ModEffects.java'), loader.neo_effects(MOD, KIND))
+w(pkg('neoforge', f'{MOD}.java'), loader.neo_main(m, MOD, KIND, cfg_file, BR))
 w(pkg('neoforge', f'{MOD}client.java'), loader.neo_client(m, MOD, KIND))
 w(pkg('fabric', 'config/ConfigFile.java'), configs.fabric_configfile(m, MOD, Mod))
 w(pkg('fabric', 'config/ClothConfigScreen.java'), configs.cloth(m, MOD, Mod))
 w(pkg('fabric', 'config/ModMenuIntegration.java'), configs.modmenu(m, MOD))
 w(pkg('fabric', 'item/ModItemGroups.java'), loader.fabric_groups(m, MOD, U, show(WRG, 'fabric/src/main/java/net/igobyjake/witherrosegold/item/ModItemGroups.java').decode()))
-w(pkg('fabric', 'effect/ModEffects.java'), loader.fabric_effects(MOD))
-w(pkg('fabric', f'{MOD}.java'), loader.fabric_main(m, MOD, U, KIND, m['template_sources']))
-fc = loader.fabric_client(m, MOD, KIND)
-if fc: w(pkg('fabric', f'{MOD}client.java'), fc)
+w(pkg('fabric', 'effect/ModEffects.java'), loader.fabric_effects(MOD, KIND))
+w(pkg('fabric', f'{MOD}.java'), loader.fabric_main(m, MOD, U, KIND, m['template_sources'], BR))
+w(pkg('fabric', f'{MOD}client.java'), loader.fabric_client(m, MOD, KIND))
 # GameTests
-src, names = tests.checks(m, MOD, Mod, P, KIND)
+src, names = tests.checks(m, MOD, Mod, P, KIND, BR)
 TN = m['name'].replace(' ', '')
 for L in ['neoforge', 'fabric']:
     w(f'{L}/src/gametest/java/net/igobyjake/{MOD}/gametest/{Mod}Checks.java', src)
@@ -144,17 +147,11 @@ if os.path.exists(p):
     d['name'] = m['name'] + ' GameTests'; open(p, 'w').write(json.dumps(d, indent=2) + '\n')
 
 # ---- resources (same on both loaders)
-def recolor(png):
-    im = Image.open(io.BytesIO(png)).convert('RGBA'); px = im.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            r, g, b, a = px[x, y]
-            if not a: continue
-            h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
-            if s > 0.05 and not (h < 10 / 360 or h > 340 / 360): continue   # wood (spear handle) stays
-            nr, ng, nb = colorsys.hls_to_rgb(m['hue'] / 360, l, m['sat'] * (1 - abs(2 * l - 1)) ** 0.15 if l < 0.99 else 0)
-            px[x, y] = (round(nr * 255), round(ng * 255), round(nb * 255), a)
-    out = io.BytesIO(); im.save(out, 'PNG'); return out.getvalue()
+VAN = '/home/claude/vanilla/assets/minecraft/textures'   # vanilla 26.3 textures (shading source for worn armor)
+def recolor(png, wood=False):
+    src = io.BytesIO(png); out = io.BytesIO(); retex.recolor_item(MOD, src, out, keep_wood=wood); return out.getvalue()
+def recolor_worn(png, layer):
+    out = io.BytesIO(); retex.recolor_worn(MOD, f'{VAN}/entity/equipment/{layer}/gold.png', io.BytesIO(png), out); return out.getvalue()
 RT = 'neoforge/src/main/resources/assets/rosegoldequipment/textures'
 for L in ['neoforge', 'fabric']:
     R = f'{L}/src/main/resources'
@@ -162,10 +159,10 @@ for L in ['neoforge', 'fabric']:
     # textures
     w(f'{A}/textures/item/{P}_gold_ingot.png', recolor(show(RGE, f'{RT}/item/rose_gold_ingot.png')))
     for piece in TOOLS + ARMOR + ['spear', 'spear_in_hand']:
-        w(f'{A}/textures/item/{P}_golden_{piece}.png', recolor(show(RGE, f'{RT}/item/rose_golden_{piece}.png')))
+        w(f'{A}/textures/item/{P}_golden_{piece}.png', recolor(show(RGE, f'{RT}/item/rose_golden_{piece}.png'), wood=piece.startswith('spear')))
     layers = sorted({f.split('/')[-2] for f in ls(RGE, f'{RT}/entity/equipment/') if f.split('/')[-2].startswith('humanoid')})
     for layer in layers:
-        w(f'{A}/textures/entity/equipment/{layer}/{P}_gold.png', recolor(show(RGE, f'{RT}/entity/equipment/{layer}/rose_gold.png')))
+        w(f'{A}/textures/entity/equipment/{layer}/{P}_gold.png', recolor_worn(show(RGE, f'{RT}/entity/equipment/{layer}/rose_gold.png'), layer))
     icon = Image.open(io.BytesIO(recolor(show(RGE, f'{RT}/item/rose_gold_ingot.png')))).convert('RGBA')
     eff = Image.new('RGBA', (18, 18), (0, 0, 0, 0)); eff.alpha_composite(icon, (1, 1)); b = io.BytesIO(); eff.save(b, 'PNG')
     w(f'{A}/textures/mob_effect/{m["effect"]}.png', b.getvalue())
@@ -182,7 +179,6 @@ for L in ['neoforge', 'fabric']:
     lang = {f"itemgroup.{MOD}.{P}_gold_group": m['name'],
             f"item.{MOD}.{P}_gold_ingot": f"{m['name']} Ingot",
             f"item.{MOD}.{P}_smithing_template": f"{m['name'].replace(' Gold', '')} Smithing Template",
-            f"item.{MOD}.{P}_smithing_template.desc": m['template_desc'],
             f"effect.{MOD}.{m['effect']}": m['effect_name'],
             f"effect.{MOD}.{m['effect']}.description": m['effect_desc'],
             f"item.{MOD}.armor.set_bonus": f"Set Bonus: {m['effect_name']}",
@@ -193,6 +189,30 @@ for L in ['neoforge', 'fabric']:
             f"{MOD}.configuration.section.{MOD}.local.toml.title": f"{m['name']} Settings"}
     for t in TOOLS + ['spear'] + ARMOR:
         lang[f"item.{MOD}.{P}_golden_{t}"] = f"{m['name'].replace(' Gold', '')} Golden {t.capitalize()}"
+    if KIND == 'deep':
+        lang.update({f"effect.{MOD}.deep_vision": "Deep Vision",
+                     f"effect.{MOD}.deep_vision.description": "Sense mobs through walls, like the full set's echolocation",
+                     "item.minecraft.potion.effect.deep_vision": "Potion of Deep Vision",
+                     "item.minecraft.splash_potion.effect.deep_vision": "Splash Potion of Deep Vision",
+                     "item.minecraft.lingering_potion.effect.deep_vision": "Lingering Potion of Deep Vision",
+                     "item.minecraft.tipped_arrow.effect.deep_vision": "Arrow of Deep Vision"})
+        # effect icon: vanilla's night vision eye in teal
+        icon = Image.open(f'{VAN}/mob_effect/night_vision.png').convert('RGBA'); b = io.BytesIO(); icon.save(b, 'PNG')
+        out = io.BytesIO(); retex.recolor_item(MOD, io.BytesIO(b.getvalue()), out); w(f'{A}/textures/mob_effect/deep_vision.png', out.getvalue())
+        if BR == 'mc/26.3':   # 26.3: brewing is data-driven (one recipe per bottle kind)
+            def brew(name, inp_item, inp_potion, reagent, out_item, out_potion):
+                w(f'{D}/recipe/brewing/{name}.json', json.dumps({"type": "minecraft:brewing",
+                    "input": {"item": inp_item, "potion_contents": {"potions": inp_potion}},
+                    "output": {"components": {"minecraft:potion_contents": {"potion": out_potion}}, "id": out_item},
+                    "reagent": {"item": reagent}}, indent=2) + '\n')
+            dv, ldv = f'{MOD}:deep_vision', f'{MOD}:long_deep_vision'
+            for b_ in ['potion', 'splash_potion', 'lingering_potion']:
+                brew(f'{b_}_awkward_echo_shard', f'minecraft:{b_}', 'minecraft:awkward', 'minecraft:echo_shard', f'minecraft:{b_}', dv)
+                brew(f'{b_}_deep_vision_redstone', f'minecraft:{b_}', dv, 'minecraft:redstone', f'minecraft:{b_}', ldv)
+            for p_ in [dv, ldv]:
+                n_ = p_.split(':')[1]
+                brew(f'potion_{n_}_gunpowder', 'minecraft:potion', p_, 'minecraft:gunpowder', 'minecraft:splash_potion', p_)
+                brew(f'splash_potion_{n_}_dragon_breath', 'minecraft:splash_potion', p_, 'minecraft:dragon_breath', 'minecraft:lingering_potion', p_)
     for k, t, dflt, lo, hi, name, tip in m['configs']:
         lang[f"{MOD}.configuration.{k}"] = name; lang[f"{MOD}.configuration.{k}.tooltip"] = tip
     w(f'{A}/lang/en_us.json', json.dumps(lang, indent=2, ensure_ascii=False) + '\n')

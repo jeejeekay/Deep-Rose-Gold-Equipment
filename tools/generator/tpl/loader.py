@@ -12,7 +12,7 @@ def mod_items(L, m, MOD, P, U, ver):
     out = []
     out.append(reg(f'{U}_GOLD_INGOT', 'Item', f'{P}_gold_ingot', 'new Item(properties)'))
     out.append(reg(f'{U}_SMITHING_TEMPLATE', 'Item', f'{P}_smithing_template',
-        f'new Item(properties.rarity(Rarity.RARE)\n                    .component(DataComponents.LORE, lore("item.{MOD}.{P}_smithing_template.desc")))'))
+        f'new Item(properties.rarity(Rarity.RARE))'))
     out.append(f'\n    // ---- Tools ---- (diamond mining level, durability and damage; rose gold speed and enchantability)')
     out.append(reg(f'{U}_GOLDEN_SWORD', 'Item', f'{P}_golden_sword', f'new Item(properties.sword({T}, 3.0F, -2.4F))'))
     out.append(f'    // Spear: the rose golden spear\'s timings for now (placeholder until the final numbers are picked).')
@@ -53,11 +53,6 @@ public class ModItems {{
 
     // ---- Materials ----'''
         tail = f'''
-    // A grey, non-italic tooltip line.
-    private static ItemLore lore(String key) {{
-        return new ItemLore(List.of(Component.translatable(key).withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))));
-    }}
-
     public static void register(IEventBus eventBus) {{
         ITEMS.register(eventBus);
     }}
@@ -86,11 +81,6 @@ import java.util.function.Function;
 public class ModItems {{
     // ---- Materials ----'''
         tail = f'''
-    // A grey, non-italic tooltip line.
-    private static ItemLore lore(String key) {{
-        return new ItemLore(List.of(Component.translatable(key).withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))));
-    }}
-
     private static <T extends Item> T registerItem(String name, Function<Item.Properties, T> function) {{
         Identifier id = Identifier.fromNamespaceAndPath({MOD}.MOD_ID, name);
         return Registry.register(BuiltInRegistries.ITEM, id,
@@ -151,13 +141,26 @@ def fabric_groups(m, MOD, U, wrg_groups_src):
     assert 'WITHER' not in s and 'wither' not in s, s
     return s
 
-def neo_effects(MOD):
+def neo_effects(MOD, kind='creaking'):
+    dv = '' if kind != 'deep' else f'''
+    // Deep Vision: echolocation without the armor (client/Echolocation checks for it).
+    public static final DeferredHolder<MobEffect, MobEffect> DEEP_VISION = MOB_EFFECTS.register("deep_vision", DeepVisionEffect::new);
+
+    // Potion of Deep Vision: awkward potion + echo shard; redstone makes it last longer (times like night vision).
+    public static final DeferredRegister<Potion> POTIONS = DeferredRegister.create(Registries.POTION, {MOD}.MOD_ID);
+    public static final DeferredHolder<Potion, Potion> DEEP_VISION_POTION = POTIONS.register("deep_vision",
+            () -> new Potion("deep_vision", new MobEffectInstance(DEEP_VISION, 3600)));
+    public static final DeferredHolder<Potion, Potion> LONG_DEEP_VISION_POTION = POTIONS.register("long_deep_vision",
+            () -> new Potion("deep_vision", new MobEffectInstance(DEEP_VISION, 9600)));
+'''
+    dv_imp = '' if kind != 'deep' else 'import net.minecraft.world.effect.MobEffectInstance;\nimport net.minecraft.world.item.alchemy.Potion;\n'
+    dv_reg = '' if kind != 'deep' else '\n        POTIONS.register(eventBus);'
     return f'''package net.igobyjake.{MOD}.effect;
 
 import net.igobyjake.{MOD}.{MOD};
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
-import net.neoforged.bus.api.IEventBus;
+{dv_imp}import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -166,14 +169,26 @@ public class ModEffects {{
 
     // Shown while wearing the full set (icon: textures/mob_effect/<id>.png).
     public static final DeferredHolder<MobEffect, MobEffect> SET_BONUS = MOB_EFFECTS.register(SetBonus.EFFECT_ID.getPath(), SetBonusEffect::new);
-
+{dv}
     public static void register(IEventBus eventBus) {{
-        MOB_EFFECTS.register(eventBus);
+        MOB_EFFECTS.register(eventBus);{dv_reg}
     }}
 }}
 '''
 
-def fabric_effects(MOD):
+def fabric_effects(MOD, kind='creaking'):
+    dv = '' if kind != 'deep' else f'''
+    // Deep Vision: echolocation without the armor (client/Echolocation checks for it).
+    public static final Holder<MobEffect> DEEP_VISION =
+            Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, Identifier.fromNamespaceAndPath({MOD}.MOD_ID, "deep_vision"), new DeepVisionEffect());
+
+    // Potion of Deep Vision: awkward potion + echo shard; redstone makes it last longer (times like night vision).
+    public static final Holder<Potion> DEEP_VISION_POTION = Registry.registerForHolder(BuiltInRegistries.POTION,
+            Identifier.fromNamespaceAndPath({MOD}.MOD_ID, "deep_vision"), new Potion("deep_vision", new MobEffectInstance(DEEP_VISION, 3600)));
+    public static final Holder<Potion> LONG_DEEP_VISION_POTION = Registry.registerForHolder(BuiltInRegistries.POTION,
+            Identifier.fromNamespaceAndPath({MOD}.MOD_ID, "long_deep_vision"), new Potion("deep_vision", new MobEffectInstance(DEEP_VISION, 9600)));
+'''
+    dv_imp = '' if kind != 'deep' else 'import net.minecraft.resources.Identifier;\nimport net.minecraft.world.effect.MobEffectInstance;\nimport net.minecraft.world.item.alchemy.Potion;\n'
     return f'''package net.igobyjake.{MOD}.effect;
 
 import net.igobyjake.{MOD}.{MOD};
@@ -181,23 +196,33 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffect;
-
+{dv_imp}
 public class ModEffects {{
     // Shown while wearing the full set (icon: textures/mob_effect/<id>.png).
     public static final Holder<MobEffect> SET_BONUS =
             Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, SetBonus.EFFECT_ID, new SetBonusEffect());
-
+{dv}
     public static void registerModEffects() {{
         {MOD}.LOGGER.info("Registering effects for " + {MOD}.MOD_ID);
     }}
 }}
 '''
 
-def neo_main(m, MOD, kind, cfg_file):
+def neo_main(m, MOD, kind, cfg_file, br='mc/26.3'):
     if kind == 'deep':
         hook_imp = 'import net.igobyjake.{MOD}.effect.SonicCounter;\nimport net.neoforged.neoforge.event.entity.living.LivingDamageEvent;\n'.format(MOD=MOD)
         hook_reg = '        NeoForge.EVENT_BUS.addListener(' + MOD + '::afterDamage);\n'
-        hook_fn = f'''
+        brew = br != 'mc/26.3'
+        if brew:
+            hook_imp += 'import net.minecraft.world.item.Items;\nimport net.minecraft.world.item.alchemy.Potions;\nimport net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;\n'
+            hook_reg += '        NeoForge.EVENT_BUS.addListener(' + MOD + '::brewing);\n'
+        hook_fn = (f'''
+    // Potion of Deep Vision (splash and lingering versions come from the usual gunpowder / dragon's breath).
+    private static void brewing(RegisterBrewingRecipesEvent event) {{
+        event.getBuilder().addMix(Potions.AWKWARD, Items.ECHO_SHARD, ModEffects.DEEP_VISION_POTION);
+        event.getBuilder().addMix(ModEffects.DEEP_VISION_POTION, Items.REDSTONE, ModEffects.LONG_DEEP_VISION_POTION);
+    }}
+''' if brew else '') + f'''
     // Sonic counter: after the hit landed (not when a shield blocked all of it).
     private static void afterDamage(LivingDamageEvent.Post event) {{
         if (event.getOriginalDamage() > event.getBlockedDamage()) {{
@@ -255,42 +280,54 @@ public class {MOD} {{
 '''
 
 def neo_client(m, MOD, kind):
-    extra_imp = extra = ''
-    if kind == 'deep':
-        extra_imp = 'import net.igobyjake.{MOD}.client.Echolocation;\nimport net.minecraft.client.Minecraft;\nimport net.neoforged.bus.api.SubscribeEvent;\nimport net.neoforged.fml.common.EventBusSubscriber;\nimport net.neoforged.neoforge.client.event.ClientTickEvent;\n'.format(MOD=MOD)
-        extra = '''
-    // Echolocation runs on the client every tick (see client/Echolocation).
-    @SubscribeEvent
-    public static void clientTick(ClientTickEvent.Post event) {
-        Echolocation.tick(Minecraft.getInstance());
-    }
-'''
-    sub = f'@EventBusSubscriber(modid = {MOD}.MOD_ID, value = Dist.CLIENT)\n' if kind == 'deep' else ''
+    cls, what = ('Echolocation', 'Echolocation runs on the client every tick (see client/Echolocation).') if kind == 'deep' else \
+                ('SneakCreak', 'The quiet creak when you start sneaking in the full set (see client/SneakCreak).')
     return f'''package net.igobyjake.{MOD};
 
-{extra_imp}import net.neoforged.api.distmarker.Dist;
+import net.igobyjake.{MOD}.client.{cls};
+import net.minecraft.client.Minecraft;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 // Client only: the "Config" button in the Mods list opens NeoForge's built-in settings screen
 // (config/ModConfigs + lang {MOD}.configuration.*).
 @Mod(value = {MOD}.MOD_ID, dist = Dist.CLIENT)
-{sub}public class {MOD}client {{
+@EventBusSubscriber(modid = {MOD}.MOD_ID, value = Dist.CLIENT)
+public class {MOD}client {{
     public {MOD}client(ModContainer container) {{
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
     }}
-{extra}}}
+
+    // {what}
+    @SubscribeEvent
+    public static void clientTick(ClientTickEvent.Post event) {{
+        {cls}.tick(Minecraft.getInstance());
+    }}
+}}
 '''
 
-def fabric_main(m, MOD, U, kind, sources):
+def fabric_main(m, MOD, U, kind, sources, br='mc/26.3'):
     if kind == 'deep':
         hook = '''        // Sonic counter after a hit lands (shared code in effect/SonicCounter).
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
             if (!blocked) SonicCounter.afterHurt(entity, source);
         });'''
         imp = f'import net.igobyjake.{MOD}.effect.SonicCounter;\n'
+        if br != 'mc/26.3':
+            hook += '''
+
+        // Potion of Deep Vision (splash and lingering versions come from the usual gunpowder / dragon's breath).
+        FabricBrewingRecipeRegistryBuilder.BUILD.register(builder -> {
+            builder.addMix(Potions.AWKWARD, Items.ECHO_SHARD, ModEffects.DEEP_VISION_POTION);
+            builder.addMix(ModEffects.DEEP_VISION_POTION, Items.REDSTONE, ModEffects.LONG_DEEP_VISION_POTION);
+        });'''
+            imp += 'import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;\nimport net.minecraft.world.item.Items;\nimport net.minecraft.world.item.alchemy.Potions;\n'
     else:
         hook = '''        // Deflect: returning false cancels the hit before any damage (shared code in effect/Deflect).
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !Deflect.tryDeflect(entity, source));'''
@@ -371,4 +408,17 @@ public class {MOD}client implements ClientModInitializer {{
     }}
 }}
 '''
-    return None
+    return f'''package net.igobyjake.{MOD};
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.igobyjake.{MOD}.client.SneakCreak;
+
+// Client only: the quiet creak when you start sneaking in the full set (see client/SneakCreak).
+public class {MOD}client implements ClientModInitializer {{
+    @Override
+    public void onInitializeClient() {{
+        ClientTickEvents.END_CLIENT_TICK.register(SneakCreak::tick);
+    }}
+}}
+'''

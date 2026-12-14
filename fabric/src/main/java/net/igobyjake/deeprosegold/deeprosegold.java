@@ -6,6 +6,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.igobyjake.deeprosegold.config.ConfigFile;
 import net.igobyjake.deeprosegold.effect.SonicCounter;
+import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potions;
 import net.igobyjake.deeprosegold.effect.ModEffects;
 import net.igobyjake.deeprosegold.effect.SetBonus;
 import net.igobyjake.deeprosegold.item.ModItemGroups;
@@ -39,6 +42,12 @@ public class deeprosegold implements ModInitializer {
         // Sonic counter after a hit lands (shared code in effect/SonicCounter).
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
             if (!blocked) SonicCounter.afterHurt(entity, source);
+        });
+
+        // Potion of Deep Vision (splash and lingering versions come from the usual gunpowder / dragon's breath).
+        FabricBrewingRecipeRegistryBuilder.BUILD.register(builder -> {
+            builder.addMix(Potions.AWKWARD, Items.ECHO_SHARD, ModEffects.DEEP_VISION_POTION);
+            builder.addMix(ModEffects.DEEP_VISION_POTION, Items.REDSTONE, ModEffects.LONG_DEEP_VISION_POTION);
         });
 
         // "Deep Rosey" effect while the full set is worn (checked twice a second).
