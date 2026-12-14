@@ -15,6 +15,9 @@ public class DrgGameTests {
     @GameTest(structure = ARENA, maxTicks = 100)
     public void sonicCounter(GameTestHelper helper) { DrgChecks.sonicCounter(helper); }
 
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void deepVisionBrews(GameTestHelper helper) { DrgChecks.deepVisionBrews(helper); }
+
     @GameTest
     public void showcaseLoads(GameTestHelper helper) { DrgChecks.showcaseLoads(helper); }
 }

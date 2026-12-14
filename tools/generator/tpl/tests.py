@@ -1,4 +1,4 @@
-def checks(m, MOD, Mod, P, kind):
+def checks(m, MOD, Mod, P, kind, br='mc/26.3'):
     extra_imp = ''
     if kind == 'deep':
         extra = f'''
@@ -23,8 +23,10 @@ def checks(m, MOD, Mod, P, kind):
         h.succeed();
     }}
 '''
-        extra_imp = f'import net.igobyjake.{MOD}.config.DrgConfig;\n'
-        names = ['setBonus','sonicCounter','showcaseLoads']
+        extra += ('\n    /** Awkward potion + echo shard brews Deep Vision (26.3: the brewing recipe file loaded). */\n    public static void deepVisionBrews(GameTestHelper h) {{\n        h.assertTrue(BuiltInRegistries.POTION.get(Identifier.fromNamespaceAndPath(MOD, "long_deep_vision")).isPresent(), "long deep vision potion missing");\n        ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(MOD, "brewing/potion_awkward_echo_shard"));\n        h.assertTrue(h.getLevel().recipeAccess().byKey(key).isPresent(), "the deep vision brewing recipe didn\'t load");\n        h.succeed();\n    }}\n' if br == 'mc/26.3' else '\n    /** Awkward potion + echo shard brews Deep Vision; redstone makes it long. */\n    public static void deepVisionBrews(GameTestHelper h) {{\n        Holder<Potion> dv = BuiltInRegistries.POTION.get(Identifier.fromNamespaceAndPath(MOD, "deep_vision")).orElseThrow();\n        Holder<Potion> ldv = BuiltInRegistries.POTION.get(Identifier.fromNamespaceAndPath(MOD, "long_deep_vision")).orElseThrow();\n        PotionBrewing brewing = h.getLevel().potionBrewing();\n        ItemStack out = brewing.mix(new ItemStack(Items.ECHO_SHARD), PotionContents.createItemStack(Items.POTION, Potions.AWKWARD));\n        h.assertTrue(out.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(dv), "awkward + echo shard didn\'t make deep vision");\n        ItemStack longer = brewing.mix(new ItemStack(Items.REDSTONE), out);\n        h.assertTrue(longer.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(ldv), "deep vision + redstone didn\'t make the long one");\n        h.succeed();\n    }}\n').format()
+        extra_imp = f'import net.igobyjake.{MOD}.config.DrgConfig;\n' + ('import net.minecraft.core.registries.Registries;\nimport net.minecraft.resources.ResourceKey;\nimport net.minecraft.world.item.crafting.Recipe;\n' if br == 'mc/26.3' else
+                     'import net.minecraft.core.component.DataComponents;\nimport net.minecraft.world.item.alchemy.PotionBrewing;\nimport net.minecraft.world.item.alchemy.PotionContents;\nimport net.minecraft.world.item.alchemy.Potions;\n') + 'import net.minecraft.world.item.alchemy.Potion;\n'
+        names = ['setBonus','sonicCounter','deepVisionBrews','showcaseLoads']
     else:
         extra = f'''
     /** At 100% a hit does nothing at all; at 0% it hurts normally. */
