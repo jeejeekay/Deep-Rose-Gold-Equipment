@@ -195,6 +195,7 @@ public final class SonicCounter {
 ECHO = '''package net.igobyjake.@@MOD@@.client;
 
 import net.igobyjake.@@MOD@@.config.DrgConfig;
+import net.igobyjake.@@MOD@@.effect.ModEffects;
 import net.igobyjake.@@MOD@@.effect.SetBonus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -206,28 +207,34 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
- * Echolocation (client only - only the wearer sees it). While wearing the full set:
- *  - every few seconds you hear the warden's heartbeat, and a ring of sculk sparks spreads out from you;
- *    each mob outlines (through walls) for a moment when the ring reaches it;
+ * Echolocation (client only - only you see it). While wearing the full set, or with the Deep Vision effect:
+ *  - while sneaking, every few seconds you hear the warden's heartbeat and a ring of sculk sparks spreads
+ *    out from you; each mob outlines (through walls) for a moment when the ring reaches it;
  *  - mobs making noise (moving, or using an item like a bow) keep glowing while they do.
- * Outlines are white when close (within echolocation_full_glow) and fade to dim grey at the edge of
- * echolocation_range. Mobs that stand still or sneak make no noise, like for the warden.
+ * Outlines are white when close (within echolocation_full_glow) and fade to grey at the edge of
+ * echolocation_range; far ones also fade out faster. Mobs that stand still or sneak make no noise.
  * The outline itself is drawn by mixin/EntityGlowMixin, which asks glowColor() for each entity.
+ * Entities are tracked by object (weakly), never by network id: some client entities (e.g. ones only
+ * made for rendering) have no id yet, and asking for it throws.
  */
 public final class Echolocation {
     /** How fast the ring spreads (blocks per second). */
     public static final double RING_SPEED = 16.0;
-    /** Seconds a pulse / a noise takes to fade out. */
+    /** A ring of particles every this many ticks while it spreads, at most RING_POINTS around. */
+    private static final int RING_EVERY_TICKS = 4;
+    private static final int RING_POINTS = 32;
+    /** Ticks a pulse / a noise takes to fade out for a close mob; far mobs fade faster. */
     private static final float PULSE_FADE_TICKS = 30.0F;
     private static final float NOISE_HOLD_TICKS = 20.0F;
-    /** Outlines never go darker than this (0-1), so far mobs are still visible. */
-    private static final float MIN_BRIGHTNESS = 0.3F;
+    /** Outlines never go darker than this (0-1) while shown, and disappear below CUTOFF. */
+    private static final float MIN_BRIGHTNESS = 0.35F;
+    private static final float CUTOFF = 0.2F;
 
     private static final class Glow {
         float pulse;      // 1 when the ring passes, fades out
@@ -235,39 +242,42 @@ public final class Echolocation {
         float proximity;  // 1 close by -> MIN_BRIGHTNESS at the edge of the range
     }
 
-    private static final Map<Integer, Glow> GLOWS = new HashMap<>();
-    private static final Set<Integer> PULSED = new HashSet<>();
+    private static final Map<Entity, Glow> GLOWS = new WeakHashMap<>();
+    private static final Set<Entity> PULSED = Collections.newSetFromMap(new WeakHashMap<>());
     private static int beatTimer;
     private static double ringRadius = -1;
+    private static int ringTicks;
     private static Vec3 ringCenter = Vec3.ZERO;
 
     private Echolocation() {}
 
+    /** Full set or the Deep Vision effect. */
+    public static boolean canSense(LocalPlayer player) {
+        return SetBonus.hasFullSet(player) || player.hasEffect(ModEffects.DEEP_VISION);
+    }
+
     public static void tick(Minecraft mc) {
         LocalPlayer player = mc.player;
-        boolean active = player != null && mc.level != null && DrgConfig.echolocation && SetBonus.hasFullSet(player)
+        if (beatTimer > 0 && !(mc.isPaused())) beatTimer--;
+        boolean active = player != null && mc.level != null && DrgConfig.echolocation && canSense(player)
                 && (!DrgConfig.echolocationSneakOnly || player.isShiftKeyDown());
         if (!active) {
             GLOWS.clear();
+            PULSED.clear();
             ringRadius = -1;
-            beatTimer = 0;
             return;
         }
         if (mc.isPaused()) return;
 
-        // Heartbeat: sound + a new ring.
-        if (--beatTimer <= 0) {
+        // Heartbeat (only while sneaking): sound + a new ring.
+        if (player.isShiftKeyDown() && beatTimer <= 0) {
             beatTimer = DrgConfig.heartbeatInterval;
             ringRadius = 0;
+            ringTicks = 0;
             ringCenter = player.position();
             PULSED.clear();
             mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_HEARTBEAT,
                     SoundSource.PLAYERS, 0.6F, 1.0F, false);
-        }
-
-        for (Glow g : GLOWS.values()) {
-            g.pulse = Math.max(0.0F, g.pulse - 1.0F / PULSE_FADE_TICKS);
-            g.noise = Math.max(0.0F, g.noise - 1.0F / NOISE_HOLD_TICKS);
         }
 
         double range = DrgConfig.echolocationRange;
@@ -275,25 +285,31 @@ public final class Echolocation {
             if (e == player || e instanceof ArmorStand || !e.isAlive()) continue;
             double d = e.distanceTo(player);
             if (d > range) continue;
-            Glow g = GLOWS.computeIfAbsent(e.getId(), id -> new Glow());
+            Glow g = GLOWS.computeIfAbsent(e, k -> new Glow());
             g.proximity = proximity(d, range);
             double moved = Math.abs(e.getX() - e.xo) + Math.abs(e.getY() - e.yo) + Math.abs(e.getZ() - e.zo);
             boolean noisy = (moved > 0.01 && !e.isCrouching()) || e.isUsingItem();
             if (noisy) g.noise = 1.0F;
-            if (ringRadius >= 0 && e.position().distanceTo(ringCenter) <= ringRadius && PULSED.add(e.getId())) g.pulse = 1.0F;
+            if (ringRadius >= 0 && e.position().distanceTo(ringCenter) <= ringRadius && PULSED.add(e)) g.pulse = 1.0F;
+        }
+        // Fade: close mobs take the full time, ones at the edge of the range about a third of it.
+        for (Glow g : GLOWS.values()) {
+            g.pulse = Math.max(0.0F, g.pulse - 1.0F / (PULSE_FADE_TICKS * g.proximity));
+            g.noise = Math.max(0.0F, g.noise - 1.0F / (NOISE_HOLD_TICKS * g.proximity));
         }
         GLOWS.entrySet().removeIf(entry -> {
-            Entity e = mc.level.getEntity(entry.getKey());
+            Entity e = entry.getKey();
             Glow g = entry.getValue();
-            return e == null || e.distanceTo(player) > range || (g.pulse <= 0 && g.noise <= 0);
+            return e.isRemoved() || e.level() != mc.level || e.distanceTo(player) > range || (g.pulse <= 0 && g.noise <= 0);
         });
 
-        // The ring: sculk sparks on a growing circle at foot height.
+        // The ring: sculk sparks on a growing circle at foot height, a few blocks apart.
         if (ringRadius >= 0) {
-            if (player.tickCount % 2 == 0 && ringRadius > 0.5) {
-                int points = (int) Math.min(72, Math.ceil(2 * Math.PI * ringRadius / 1.5));
+            if (ringTicks++ % RING_EVERY_TICKS == 0 && ringRadius > 0.5) {
+                int points = (int) Math.min(RING_POINTS, Math.ceil(2 * Math.PI * ringRadius / 2.5));
+                double offset = ringTicks * 0.37;   // don't line the rings up
                 for (int i = 0; i < points; i++) {
-                    double a = 2 * Math.PI * i / points;
+                    double a = 2 * Math.PI * i / points + offset;
                     mc.level.addParticle(ParticleTypes.SCULK_CHARGE_POP, ringCenter.x + Math.cos(a) * ringRadius,
                             ringCenter.y + 0.15, ringCenter.z + Math.sin(a) * ringRadius, 0.0, 0.02, 0.0);
                 }
@@ -312,10 +328,11 @@ public final class Echolocation {
 
     /** -1 = no echolocation outline; otherwise an RGB grey/white for the outline. */
     public static int glowColor(Entity entity) {
-        Glow g = GLOWS.get(entity.getId());
+        if (GLOWS.isEmpty()) return -1;
+        Glow g = GLOWS.get(entity);
         if (g == null) return -1;
         float b = Math.max(g.pulse, g.noise) * g.proximity;
-        if (b < 0.05F) return -1;
+        if (b < CUTOFF) return -1;
         int v = Math.min(255, Math.round(255 * b));
         return v << 16 | v << 8 | v;
     }
@@ -357,17 +374,20 @@ public abstract class EntityGlowMixin {
 DEFLECT = '''package net.igobyjake.@@MOD@@.effect;
 
 import net.igobyjake.@@MOD@@.config.CrgConfig;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * Deflect: a hit from a mob or player (melee or projectile) sometimes does no damage at all, with the
  * sound a creaking makes when you hit it while its heart protects it. The chance goes up while
- * sneaking. Vanilla-only (same file on Fabric and NeoForge).
+ * sneaking. Bits of resin fly off. Vanilla-only (same file on Fabric and NeoForge).
  */
 public final class Deflect {
     private Deflect() {}
@@ -380,7 +400,51 @@ public final class Deflect {
         double chance = CrgConfig.deflectChance * (victim.isCrouching() ? CrgConfig.sneakDeflectMultiplier : 1.0);
         if (victim.getRandom().nextFloat() >= chance) return false;
         level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.CREAKING_SWAY, SoundSource.PLAYERS, 1.0F, 1.0F);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.RESIN_BLOCK.defaultBlockState()),
+                victim.getX(), victim.getY() + victim.getBbHeight() * 0.6, victim.getZ(), 12, 0.3, 0.3, 0.3, 0.1);
         return true;
+    }
+}
+'''
+
+SNEAK_CREAK = '''package net.igobyjake.@@MOD@@.client;
+
+import net.igobyjake.@@MOD@@.effect.SetBonus;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+
+/**
+ * Client only: a quiet creak when you start sneaking in the full set, so you know the deflect chance
+ * just went up. Only you hear it.
+ */
+public final class SneakCreak {
+    private static boolean wasSneaking;
+
+    private SneakCreak() {}
+
+    public static void tick(Minecraft mc) {
+        LocalPlayer player = mc.player;
+        boolean sneaking = player != null && mc.level != null && player.isShiftKeyDown() && SetBonus.hasFullSet(player);
+        if (sneaking && !wasSneaking && !mc.isPaused()) {
+            mc.level.playLocalSound(player.getX(), player.getY(), player.getZ(), SoundEvents.CREAKING_FREEZE,
+                    SoundSource.PLAYERS, 0.25F, 1.1F, false);
+        }
+        wasSneaking = sneaking;
+    }
+}
+'''
+
+DEEP_VISION_EFFECT = '''package net.igobyjake.@@MOD@@.effect;
+
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+
+/** Deep Vision (from the potion): echolocation without the armor. Does nothing by itself; client/Echolocation checks for it. */
+public class DeepVisionEffect extends MobEffect {
+    public DeepVisionEffect() {
+        super(MobEffectCategory.BENEFICIAL, 0x2F8F8A);
     }
 }
 '''

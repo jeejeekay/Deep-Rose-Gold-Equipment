@@ -6,6 +6,9 @@ import net.igobyjake.deeprosegold.effect.ModEffects;
 import net.igobyjake.deeprosegold.effect.SetBonus;
 import net.igobyjake.deeprosegold.effect.SonicCounter;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potions;
+import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.igobyjake.deeprosegold.item.ModCreativeModeTabs;
 import net.igobyjake.deeprosegold.item.ModItems;
 import net.neoforged.bus.api.IEventBus;
@@ -29,6 +32,7 @@ public class deeprosegold {
         ModCreativeModeTabs.register(modEventBus);
 
         NeoForge.EVENT_BUS.addListener(deeprosegold::afterDamage);
+        NeoForge.EVENT_BUS.addListener(deeprosegold::brewing);
         NeoForge.EVENT_BUS.addListener(deeprosegold::playerTick);
     }
 
@@ -37,6 +41,12 @@ public class deeprosegold {
         if (!event.getEntity().level().isClientSide() && event.getEntity().tickCount % SetBonus.CHECK_TICKS == 0) {
             SetBonus.update(event.getEntity());
         }
+    }
+
+    // Potion of Deep Vision (splash and lingering versions come from the usual gunpowder / dragon's breath).
+    private static void brewing(RegisterBrewingRecipesEvent event) {
+        event.getBuilder().addMix(Potions.AWKWARD, Items.ECHO_SHARD, ModEffects.DEEP_VISION_POTION);
+        event.getBuilder().addMix(ModEffects.DEEP_VISION_POTION, Items.REDSTONE, ModEffects.LONG_DEEP_VISION_POTION);
     }
 
     // Sonic counter: after the hit landed (not when a shield blocked all of it).

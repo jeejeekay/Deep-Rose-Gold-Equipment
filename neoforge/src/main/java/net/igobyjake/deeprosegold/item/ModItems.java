@@ -24,8 +24,7 @@ public class ModItems {
     public static final DeferredItem<Item> DEEP_ROSE_GOLD_INGOT = ITEMS.registerItem("deep_rose_gold_ingot",
             properties -> new Item(properties));
     public static final DeferredItem<Item> DEEP_ROSE_SMITHING_TEMPLATE = ITEMS.registerItem("deep_rose_smithing_template",
-            properties -> new Item(properties.rarity(Rarity.RARE)
-                    .component(DataComponents.LORE, lore("item.deeprosegold.deep_rose_smithing_template.desc"))));
+            properties -> new Item(properties.rarity(Rarity.RARE)));
 
     // ---- Tools ---- (diamond mining level, durability and damage; rose gold speed and enchantability)
     public static final DeferredItem<Item> DEEP_ROSE_GOLDEN_SWORD = ITEMS.registerItem("deep_rose_golden_sword",
@@ -59,11 +58,6 @@ public class ModItems {
     public static final DeferredItem<Item> DEEP_ROSE_GOLDEN_BOOTS = ITEMS.registerItem("deep_rose_golden_boots",
             properties -> new Item(properties.humanoidArmor(ModArmorMaterials.DEEP_ROSE_GOLD_ARMOR_MATERIAL, ArmorType.BOOTS)
                     .component(DataComponents.LORE, SET_BONUS)));
-
-    // A grey, non-italic tooltip line.
-    private static ItemLore lore(String key) {
-        return new ItemLore(List.of(Component.translatable(key).withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))));
-    }
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

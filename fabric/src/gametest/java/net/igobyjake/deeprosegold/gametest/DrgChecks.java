@@ -1,6 +1,11 @@
 package net.igobyjake.deeprosegold.gametest;
 
 import net.igobyjake.deeprosegold.config.DrgConfig;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.alchemy.PotionBrewing;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.alchemy.Potion;
 import net.igobyjake.deeprosegold.effect.SetBonus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -76,6 +81,18 @@ public final class DrgChecks {
         h.assertTrue(attacker.getHealth() < attacker.getMaxHealth(), "the attacker wasn't hit by the sonic counter");
         victim.discard();
         attacker.discard();
+        h.succeed();
+    }
+
+    /** Awkward potion + echo shard brews Deep Vision; redstone makes it long. */
+    public static void deepVisionBrews(GameTestHelper h) {
+        Holder<Potion> dv = BuiltInRegistries.POTION.get(Identifier.fromNamespaceAndPath(MOD, "deep_vision")).orElseThrow();
+        Holder<Potion> ldv = BuiltInRegistries.POTION.get(Identifier.fromNamespaceAndPath(MOD, "long_deep_vision")).orElseThrow();
+        PotionBrewing brewing = h.getLevel().potionBrewing();
+        ItemStack out = brewing.mix(new ItemStack(Items.ECHO_SHARD), PotionContents.createItemStack(Items.POTION, Potions.AWKWARD));
+        h.assertTrue(out.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(dv), "awkward + echo shard didn't make deep vision");
+        ItemStack longer = brewing.mix(new ItemStack(Items.REDSTONE), out);
+        h.assertTrue(longer.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(ldv), "deep vision + redstone didn't make the long one");
         h.succeed();
     }
 
