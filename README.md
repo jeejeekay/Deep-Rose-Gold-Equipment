@@ -15,7 +15,7 @@ Stats: diamond mining level, durability, damage, armor and toughness; rose gold'
 Repairs with echo shards in an anvil. The spear uses the rose golden spear's timings for now.
 
 **Set bonus: Deep Rosey** (built in, works alongside enchantments):
-- **Sonic counter:** when something hurts you (melee or ranged, within 15 blocks), 25% chance it gets a small warden sonic boom back: 6 damage that ignores armor and shields, the warden's beam and sound, and a push. 3 s cooldown.
+- **Sonic counter:** when something hurts you (melee or ranged, within 15 blocks), 25% chance it gets a small warden sonic boom back: 6 damage that ignores armor and shields, the warden's beam and sound. 3 s cooldown.
 - **Echolocation** (only you see it): every 5 s you hear the warden's heartbeat and a ring of sculk sparks spreads out from you; each mob within 32 blocks flashes an outline (through walls) when the ring reaches it. Mobs making noise (moving, or using an item like a bow) keep glowing while they do. Outlines are white within 8 blocks and fade to dim grey at 32. Mobs standing still or sneaking make no noise, like for the warden.
 
 ## Settings
