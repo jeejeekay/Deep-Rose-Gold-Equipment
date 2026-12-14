@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "deeprosegold:item/deep_rose_golden_chestplate",
+    "layer1": "minecraft:trims/items/chestplate_trim_resin"
+  }
+}
