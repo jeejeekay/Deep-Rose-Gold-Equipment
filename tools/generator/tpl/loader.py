@@ -320,14 +320,15 @@ def fabric_main(m, MOD, U, kind, sources, br='mc/26.3'):
         });'''
         imp = f'import net.igobyjake.{MOD}.effect.SonicCounter;\n'
         if br != 'mc/26.3':
+            fb = 'FabricBrewingRecipeRegistryBuilder' if br == 'mc/1.21.11' else 'FabricPotionBrewingBuilder'   # renamed in 26.1
             hook += '''
 
         // Potion of Deep Vision (splash and lingering versions come from the usual gunpowder / dragon's breath).
-        FabricBrewingRecipeRegistryBuilder.BUILD.register(builder -> {
+        FB.BUILD.register(builder -> {
             builder.addMix(Potions.AWKWARD, Items.ECHO_SHARD, ModEffects.DEEP_VISION_POTION);
             builder.addMix(ModEffects.DEEP_VISION_POTION, Items.REDSTONE, ModEffects.LONG_DEEP_VISION_POTION);
-        });'''
-            imp += 'import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;\nimport net.minecraft.world.item.Items;\nimport net.minecraft.world.item.alchemy.Potions;\n'
+        });'''.replace('FB.', fb + '.')
+            imp += f'import net.fabricmc.fabric.api.registry.{fb};\nimport net.minecraft.world.item.Items;\nimport net.minecraft.world.item.alchemy.Potions;\n'
     else:
         hook = '''        // Deflect: returning false cancels the hit before any damage (shared code in effect/Deflect).
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !Deflect.tryDeflect(entity, source));'''
