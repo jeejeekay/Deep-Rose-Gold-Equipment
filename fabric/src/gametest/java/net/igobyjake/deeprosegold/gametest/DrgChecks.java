@@ -1,6 +1,10 @@
 package net.igobyjake.deeprosegold.gametest;
 
 import net.igobyjake.deeprosegold.config.DrgConfig;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.alchemy.Potion;
 import net.igobyjake.deeprosegold.effect.SetBonus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -76,6 +80,14 @@ public final class DrgChecks {
         h.assertTrue(attacker.getHealth() < attacker.getMaxHealth(), "the attacker wasn't hit by the sonic counter");
         victim.discard();
         attacker.discard();
+        h.succeed();
+    }
+
+    /** Awkward potion + echo shard brews Deep Vision (26.3: the brewing recipe file loaded). */
+    public static void deepVisionBrews(GameTestHelper h) {
+        h.assertTrue(BuiltInRegistries.POTION.get(Identifier.fromNamespaceAndPath(MOD, "long_deep_vision")).isPresent(), "long deep vision potion missing");
+        ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(MOD, "brewing/potion_awkward_echo_shard"));
+        h.assertTrue(h.getLevel().recipeAccess().byKey(key).isPresent(), "the deep vision brewing recipe didn't load");
         h.succeed();
     }
 
