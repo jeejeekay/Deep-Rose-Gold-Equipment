@@ -18,7 +18,7 @@ import java.util.WeakHashMap;
 /**
  * Sonic counter: when something hurts a wearer of the full set (in melee or from range), there's a
  * chance the wearer answers with a small warden sonic boom: the warden's beam, sound and damage type
- * (ignores armor and shields), plus a push. Vanilla-only (same file on Fabric and NeoForge).
+ * (ignores armor and shields). Vanilla-only (same file on Fabric and NeoForge).
  */
 public final class SonicCounter {
     /** Like the warden: too far away and the boom doesn't reach. */
@@ -53,6 +53,5 @@ public final class SonicCounter {
         }
         level.playSound(null, from.getX(), from.getY(), from.getZ(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.0F, 1.2F);
         target.hurtServer(level, level.damageSources().sonicBoom(from), (float) DrgConfig.sonicCounterDamage);
-        target.knockback(0.8, from.getX() - target.getX(), from.getZ() - target.getZ());
     }
 }

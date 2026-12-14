@@ -153,7 +153,7 @@ import java.util.WeakHashMap;
 /**
  * Sonic counter: when something hurts a wearer of the full set (in melee or from range), there's a
  * chance the wearer answers with a small warden sonic boom: the warden's beam, sound and damage type
- * (ignores armor and shields), plus a push. Vanilla-only (same file on Fabric and NeoForge).
+ * (ignores armor and shields). Vanilla-only (same file on Fabric and NeoForge).
  */
 public final class SonicCounter {
     /** Like the warden: too far away and the boom doesn't reach. */
@@ -188,7 +188,6 @@ public final class SonicCounter {
         }
         level.playSound(null, from.getX(), from.getY(), from.getZ(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.0F, 1.2F);
         target.hurtServer(level, level.damageSources().sonicBoom(from), (float) DrgConfig.sonicCounterDamage);
-        target.knockback(0.8, from.getX() - target.getX(), from.getZ() - target.getZ());
     }
 }
 '''
@@ -216,7 +215,7 @@ import java.util.Set;
  * Echolocation (client only - only the wearer sees it). While wearing the full set:
  *  - every few seconds you hear the warden's heartbeat, and a ring of sculk sparks spreads out from you;
  *    each mob outlines (through walls) for a moment when the ring reaches it;
- *  - mobs making noise (moving, getting hurt, swinging) keep glowing while they do.
+ *  - mobs making noise (moving, or using an item like a bow) keep glowing while they do.
  * Outlines are white when close (within echolocation_full_glow) and fade to dim grey at the edge of
  * echolocation_range. Mobs that stand still or sneak make no noise, like for the warden.
  * The outline itself is drawn by mixin/EntityGlowMixin, which asks glowColor() for each entity.
@@ -279,7 +278,7 @@ public final class Echolocation {
             Glow g = GLOWS.computeIfAbsent(e.getId(), id -> new Glow());
             g.proximity = proximity(d, range);
             double moved = Math.abs(e.getX() - e.xo) + Math.abs(e.getY() - e.yo) + Math.abs(e.getZ() - e.zo);
-            boolean noisy = (moved > 0.01 && !e.isCrouching()) || e.hurtTime > 0 || e.swinging;
+            boolean noisy = (moved > 0.01 && !e.isCrouching()) || e.isUsingItem();
             if (noisy) g.noise = 1.0F;
             if (ringRadius >= 0 && e.position().distanceTo(ringCenter) <= ringRadius && PULSED.add(e.getId())) g.pulse = 1.0F;
         }
