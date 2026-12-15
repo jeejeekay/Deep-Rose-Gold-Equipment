@@ -5,7 +5,7 @@ import com.terraformersmc.modmenu.api.ModMenuApi;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * Adds a "Config" button to Deep Rose Gold in Mod Menu (the "modmenu" entrypoint in
+ * Adds a "Config" button to Deep Rose Gold Equipment in Mod Menu (the "modmenu" entrypoint in
  * fabric.mod.json; only used when Mod Menu is installed). The screen itself needs Cloth Config.
  */
 public class ModMenuIntegration implements ModMenuApi {
