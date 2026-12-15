@@ -26,7 +26,7 @@ public final class DrgConfig {
     public static double echolocationFullGlow = 8.0;
     /** Ticks between heartbeats (20 = 1 second). */
     public static int heartbeatInterval = 100;
-    /** Show the 'Deep Rosey' effect while the full set is worn. The bonus works either way. */
+    /** Show the 'Deepsight' effect while the full set is worn. The bonus works either way. */
     public static boolean setBonusEffect = true;
 
     private DrgConfig() {}

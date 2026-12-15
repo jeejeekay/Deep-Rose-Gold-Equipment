@@ -36,7 +36,7 @@ public class deeprosegold {
         NeoForge.EVENT_BUS.addListener(deeprosegold::playerTick);
     }
 
-    // "Deep Rosey" effect while the full set is worn (checked twice a second).
+    // "Deepsight" effect while the full set is worn (checked twice a second).
     private static void playerTick(PlayerTickEvent.Post event) {
         if (!event.getEntity().level().isClientSide() && event.getEntity().tickCount % SetBonus.CHECK_TICKS == 0) {
             SetBonus.update(event.getEntity());

@@ -41,7 +41,7 @@ public final class ModConfigs {
                 .defineInRange("echolocation_full_glow", 8.0, 0.0, 64.0);
         HEARTBEAT_INTERVAL = builder.comment("Ticks between heartbeats (20 = 1 second).").translation("deeprosegold.configuration.heartbeat_interval")
                 .defineInRange("heartbeat_interval", 100, 20, 1200);
-        SET_BONUS_EFFECT = builder.comment("Show the 'Deep Rosey' effect while the full set is worn. The bonus works either way.").translation("deeprosegold.configuration.set_bonus_effect")
+        SET_BONUS_EFFECT = builder.comment("Show the 'Deepsight' effect while the full set is worn. The bonus works either way.").translation("deeprosegold.configuration.set_bonus_effect")
                 .define("set_bonus_effect", true);
         SPEC = builder.build();
     }
