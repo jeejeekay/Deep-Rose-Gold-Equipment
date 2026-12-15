@@ -178,7 +178,9 @@ for L in ['neoforge', 'fabric']:
         base = f.split('/')[-1]
         if 'smithing_template' in base or 'piezoshard' in base: continue
         w(f'{A}/{f.split(WA + "/")[1]}'.replace('wither_rose', P), sub(show(WRG, f).decode()))
-    w(f'{A}/models/item/{P}_smithing_template.json', json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": m['template_texture']}}, indent=2) + '\n')
+    # Template texture: Jake's space-suit-sealing template shape in the mod's colours (sister/assets/).
+    w(f'{A}/textures/item/{P}_smithing_template.png', open(f'/home/claude/sister/assets/{P}_smithing_template.png', 'rb').read())
+    w(f'{A}/models/item/{P}_smithing_template.json', json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{P}_smithing_template"}}, indent=2) + '\n')
     w(f'{A}/items/{P}_smithing_template.json', json.dumps({"model": {"type": "minecraft:model", "model": f"{MOD}:item/{P}_smithing_template"}}, indent=2) + '\n')
     # lang
     lang = {f"itemgroup.{MOD}.{P}_gold_group": m['name'],
