@@ -11,7 +11,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.igobyjake.deeprosegold.client.ArmorShine;
+import net.igobyjake.deeprosegold.client.PulloutShine;
 import net.igobyjake.deeprosegold.item.ModItems;
+import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +33,13 @@ public class deeprosegoldclient {
     @SubscribeEvent
     public static void clientTick(ClientTickEvent.Post event) {
         Echolocation.tick(Minecraft.getInstance());
+        PulloutShine.tick(Minecraft.getInstance());
+    }
+
+    // The tools' pull-out shine (see client/PulloutShine): the item model property, and its tick below.
+    @SubscribeEvent
+    public static void pulloutProperty(RegisterRangeSelectItemModelPropertyEvent event) {
+        event.register(PulloutShine.ID, PulloutShine.MAP_CODEC);
     }
 
     // The worn armor's shine wave (see client/ArmorShine).

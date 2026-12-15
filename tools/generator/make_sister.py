@@ -107,6 +107,7 @@ for L in ['neoforge', 'fabric']:
     w(pkg(L, f'config/{Mod}Config.java'), configs.values_class(m, MOD, Mod))
     w(pkg(L, 'item/ModItems.java'), loader.mod_items(L, m, MOD, P, U, BR))
     w(pkg(L, 'client/ArmorShine.java'), fill(common.ARMOR_SHINE))
+    w(pkg(L, 'client/PulloutShine.java'), fill(common.PULLOUT))
     # mixins: NeoForge only needs the echolocation one (Deep); Fabric also does the armor shine with one
     client_mixins = (['EntityGlowMixin'] if KIND == 'deep' else []) + (['EquipmentLayerRendererMixin'] if L == 'fabric' else [])
     if client_mixins:
@@ -278,3 +279,8 @@ for t, ch in m['template_sources']:
 if BR == 'mc/1.21.11':
     w(f'{NR}/neoforge/loot_modifiers/global_loot_modifiers.json', json.dumps({"replace": False, "entries": entries}, indent=2) + '\n')
 print(MOD, BR, 'written')
+
+# ---- Tools' pull-out shine: frames, frame models and range_dispatch item definitions (pullout.py)
+import pullout
+for L in ['neoforge', 'fabric']:
+    pullout.apply(f'{OUT}/{L}/src/main/resources/assets/{MOD}', MOD, f'{P}_golden', m['glint'])

@@ -296,7 +296,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.igobyjake.{MOD}.client.ArmorShine;
+import net.igobyjake.{MOD}.client.PulloutShine;
 import net.igobyjake.{MOD}.item.ModItems;
+import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -316,6 +318,13 @@ public class {MOD}client {{
     @SubscribeEvent
     public static void clientTick(ClientTickEvent.Post event) {{
         {cls}.tick(Minecraft.getInstance());
+        PulloutShine.tick(Minecraft.getInstance());
+    }}
+
+    // The tools' pull-out shine (see client/PulloutShine): the item model property, and its tick below.
+    @SubscribeEvent
+    public static void pulloutProperty(RegisterRangeSelectItemModelPropertyEvent event) {{
+        event.register(PulloutShine.ID, PulloutShine.MAP_CODEC);
     }}
 
     // The worn armor's shine wave (see client/ArmorShine).
@@ -420,12 +429,17 @@ def fabric_client(m, MOD, kind):
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.igobyjake.{MOD}.client.Echolocation;
+import net.igobyjake.{MOD}.client.PulloutShine;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 
 // Client only: echolocation runs every client tick (see client/Echolocation).
 public class {MOD}client implements ClientModInitializer {{
     @Override
     public void onInitializeClient() {{
         ClientTickEvents.END_CLIENT_TICK.register(Echolocation::tick);
+        // The tools' pull-out shine (see client/PulloutShine).
+        RangeSelectItemModelProperties.ID_MAPPER.put(PulloutShine.ID, PulloutShine.MAP_CODEC);
+        ClientTickEvents.END_CLIENT_TICK.register(PulloutShine::tick);
     }}
 }}
 '''
@@ -434,12 +448,17 @@ public class {MOD}client implements ClientModInitializer {{
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.igobyjake.{MOD}.client.SneakCreak;
+import net.igobyjake.{MOD}.client.PulloutShine;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 
 // Client only: the quiet creak when you start sneaking in the full set (see client/SneakCreak).
 public class {MOD}client implements ClientModInitializer {{
     @Override
     public void onInitializeClient() {{
         ClientTickEvents.END_CLIENT_TICK.register(SneakCreak::tick);
+        // The tools' pull-out shine (see client/PulloutShine).
+        RangeSelectItemModelProperties.ID_MAPPER.put(PulloutShine.ID, PulloutShine.MAP_CODEC);
+        ClientTickEvents.END_CLIENT_TICK.register(PulloutShine::tick);
     }}
 }}
 '''
