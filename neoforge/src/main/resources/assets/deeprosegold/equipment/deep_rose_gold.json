@@ -3,16 +3,25 @@
     "humanoid": [
       {
         "texture": "deeprosegold:deep_rose_gold"
+      },
+      {
+        "texture": "deeprosegold:deep_rose_gold_glint"
       }
     ],
     "humanoid_baby": [
       {
         "texture": "deeprosegold:deep_rose_gold"
+      },
+      {
+        "texture": "deeprosegold:deep_rose_gold_glint"
       }
     ],
     "humanoid_leggings": [
       {
         "texture": "deeprosegold:deep_rose_gold"
+      },
+      {
+        "texture": "deeprosegold:deep_rose_gold_glint"
       }
     ]
   }

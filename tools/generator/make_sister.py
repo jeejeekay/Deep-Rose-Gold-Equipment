@@ -73,7 +73,7 @@ d['description'] = m['desc']
 if KIND == 'deep':
     d['entrypoints']['client'] = [f'net.igobyjake.{MOD}.{MOD}client']; d['mixins'] = [f'{MOD}.mixins.json']
 else:
-    d['entrypoints']['client'] = [f'net.igobyjake.{MOD}.{MOD}client']; d.pop('mixins', None)
+    d['entrypoints']['client'] = [f'net.igobyjake.{MOD}.{MOD}client']; d['mixins'] = [f'{MOD}.mixins.json']
 open(p, 'w').write(json.dumps(d, indent=2) + '\n')
 # workflow: also check the client mixin targets exist (they only matter on a real client)
 p = f'{OUT}/.github/workflows/build.yml'; s = open(p).read()
@@ -106,14 +106,21 @@ for L in ['neoforge', 'fabric']:
     w(pkg(L, 'effect/SetBonus.java'), fill(common.SET_BONUS))
     w(pkg(L, f'config/{Mod}Config.java'), configs.values_class(m, MOD, Mod))
     w(pkg(L, 'item/ModItems.java'), loader.mod_items(L, m, MOD, P, U, BR))
+    w(pkg(L, 'client/ArmorShine.java'), fill(common.ARMOR_SHINE))
+    # mixins: NeoForge only needs the echolocation one (Deep); Fabric also does the armor shine with one
+    client_mixins = (['EntityGlowMixin'] if KIND == 'deep' else []) + (['EquipmentLayerRendererMixin'] if L == 'fabric' else [])
+    if client_mixins:
+        w(f'{L}/src/main/resources/{MOD}.mixins.json', json.dumps({
+            "required": True, "package": f"net.igobyjake.{MOD}.mixin", "compatibilityLevel": "JAVA_21",
+            "mixins": [], "client": client_mixins, "injectors": {"defaultRequire": 1}}, indent=2) + '\n')
+    if L == 'fabric':
+        w(pkg(L, 'mixin/EquipmentLayerRendererMixin.java'),
+          fill(common.SHINE_MIXIN).replace('@@GLINT@@', fill(common.SHINE_MIXIN_GLINT) if BR == 'mc/26.3' else ''))
     if KIND == 'deep':
         w(pkg(L, 'effect/SonicCounter.java'), fill(common.SONIC))
         w(pkg(L, 'client/Echolocation.java'), fill(common.ECHO))
         w(pkg(L, 'effect/DeepVisionEffect.java'), fill(common.DEEP_VISION_EFFECT))
         w(pkg(L, 'mixin/EntityGlowMixin.java'), fill(common.GLOW_MIXIN))
-        w(f'{L}/src/main/resources/{MOD}.mixins.json', json.dumps({
-            "required": True, "package": f"net.igobyjake.{MOD}.mixin", "compatibilityLevel": "JAVA_21",
-            "mixins": [], "client": ["EntityGlowMixin"], "injectors": {"defaultRequire": 1}}, indent=2) + '\n')
     else:
         w(pkg(L, 'effect/Deflect.java'), fill(common.DEFLECT))
         w(pkg(L, 'client/SneakCreak.java'), fill(common.SNEAK_CREAK))
@@ -151,10 +158,10 @@ if os.path.exists(p):
 VAN = '/home/claude/vanilla/assets/minecraft/textures'   # vanilla 26.3 textures (shading source for worn armor)
 # Texture look (Jake picked saturation 85%, lightness +10 for both on 2026-12-15). Jake's hand-edited PNGs in
 # <PC>\<mod folder>\textures override these at build time (apply-textures.ps1).
-T = dict(ramp=MOD, sat=0.85, light=0.10, outline=0.30) | m.get('tex', {})
+T = dict(ramp=MOD, sat=0.85, light=0.10, outline=0.30, rge_outline=0.0) | m.get('tex', {})
 def recolor(png, wood=False):
     src = io.BytesIO(png); out = io.BytesIO()
-    retex.recolor_item(T['ramp'], src, out, keep_wood=wood, sat_mul=T['sat'], light_add=T['light'], outline=T['outline']); return out.getvalue()
+    retex.recolor_item(T['ramp'], src, out, keep_wood=wood, sat_mul=T['sat'], light_add=T['light'], outline=T['outline'], rge_outline=T['rge_outline']); return out.getvalue()
 def recolor_worn(png, layer):
     out = io.BytesIO(); retex.recolor_worn(T['ramp'], f'{VAN}/entity/equipment/{layer}/gold.png', io.BytesIO(png), out, T['sat'], T['light']); return out.getvalue()
 RT = 'neoforge/src/main/resources/assets/rosegoldequipment/textures'
@@ -167,11 +174,16 @@ for L in ['neoforge', 'fabric']:
         w(f'{A}/textures/item/{P}_golden_{piece}.png', recolor(show(RGE, f'{RT}/item/rose_golden_{piece}.png'), wood=piece.startswith('spear')))
     layers = sorted({f.split('/')[-2] for f in ls(RGE, f'{RT}/entity/equipment/') if f.split('/')[-2].startswith('humanoid')})
     for layer in layers:
-        w(f'{A}/textures/entity/equipment/{layer}/{P}_gold.png', recolor_worn(show(RGE, f'{RT}/entity/equipment/{layer}/rose_gold.png'), layer))
+        worn = recolor_worn(show(RGE, f'{RT}/entity/equipment/{layer}/rose_gold.png'), layer)
+        w(f'{A}/textures/entity/equipment/{layer}/{P}_gold.png', worn)
+        # shine wave frames (client/ArmorShine), made from the worn texture
+        for i, im in enumerate(retex.glint_frames(Image.open(io.BytesIO(worn)), m['glint'])):
+            b_ = io.BytesIO(); im.save(b_, 'PNG'); w(f'{A}/textures/entity/equipment/{layer}/{P}_gold_glint_{i}.png', b_.getvalue())
+            if i == 0: w(f'{A}/textures/entity/equipment/{layer}/{P}_gold_glint.png', b_.getvalue())
     icon = Image.open(io.BytesIO(recolor(show(RGE, f'{RT}/item/rose_gold_ingot.png')))).convert('RGBA')
     eff = Image.new('RGBA', (18, 18), (0, 0, 0, 0)); eff.alpha_composite(icon, (1, 1)); b = io.BytesIO(); eff.save(b, 'PNG')
     w(f'{A}/textures/mob_effect/{m["effect"]}.png', b.getvalue())
-    w(f'{A}/equipment/{P}_gold.json', json.dumps({"layers": {l: [{"texture": f"{MOD}:{P}_gold"}] for l in layers}}, indent=2) + '\n')
+    w(f'{A}/equipment/{P}_gold.json', json.dumps({"layers": {l: [{"texture": f"{MOD}:{P}_gold"}, {"texture": f"{MOD}:{P}_gold_glint"}] for l in layers}}, indent=2) + '\n')
     # item models: copy WRG's (trim-aware armor, spear) and rename
     WA = f'{L}/src/main/resources/assets/witherrosegold'
     for f in ls(WRG, f'{WA}/items/') + ls(WRG, f'{WA}/models/item/'):

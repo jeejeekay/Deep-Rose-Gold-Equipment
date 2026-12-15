@@ -280,6 +280,7 @@ public class {MOD} {{
 '''
 
 def neo_client(m, MOD, kind):
+    U = m['prefix'].upper()
     cls, what = ('Echolocation', 'Echolocation runs on the client every tick (see client/Echolocation).') if kind == 'deep' else \
                 ('SneakCreak', 'The quiet creak when you start sneaking in the full set (see client/SneakCreak).')
     return f'''package net.igobyjake.{MOD};
@@ -294,6 +295,13 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.igobyjake.{MOD}.client.ArmorShine;
+import net.igobyjake.{MOD}.item.ModItems;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 // Client only: the "Config" button in the Mods list opens NeoForge's built-in settings screen
 // (config/ModConfigs + lang {MOD}.configuration.*).
@@ -308,6 +316,18 @@ public class {MOD}client {{
     @SubscribeEvent
     public static void clientTick(ClientTickEvent.Post event) {{
         {cls}.tick(Minecraft.getInstance());
+    }}
+
+    // The worn armor's shine wave (see client/ArmorShine).
+    @SubscribeEvent
+    public static void armorShine(RegisterClientExtensionsEvent event) {{
+        event.registerItem(new IClientItemExtensions() {{
+            @Override
+            public Identifier getArmorTexture(ItemStack stack, EquipmentClientInfo.LayerType type, EquipmentClientInfo.Layer layer, Identifier _default) {{
+                return ArmorShine.texture(_default);
+            }}
+        }}, ModItems.{U}_GOLDEN_HELMET.get(), ModItems.{U}_GOLDEN_CHESTPLATE.get(),
+           ModItems.{U}_GOLDEN_LEGGINGS.get(), ModItems.{U}_GOLDEN_BOOTS.get());
     }}
 }}
 '''
