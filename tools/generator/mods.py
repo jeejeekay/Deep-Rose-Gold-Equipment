@@ -1,7 +1,7 @@
 # Per-mod settings for the RGE sister-mod generator.
 MODS = {
  'deeprosegold': dict(
-    name='Deep Rose Gold', short='Drg', prefix='deep_rose', repo='deep-rose-gold-equipment',
+    name='Deep Rose Gold Equipment', short='Drg', prefix='deep_rose', repo='deep-rose-gold-equipment',
     desc="Upgrades Rose Gold Equipment's tools and armor to deep rose gold: echo shards, the warden's sonic boom and echolocation. Requires Rose Gold Equipment.",
     hue=172, sat=0.38,   # pastel teal
     effect='deep_rosey', effect_name='Deep Rosey', effect_desc='Answers hits with a sonic boom and hears every mob nearby',
@@ -24,7 +24,7 @@ MODS = {
       ('set_bonus_effect','bool',True,None,None,'Show Deep Rosey Effect',"Show the 'Deep Rosey' effect while the full set is worn. The bonus works either way."),
     ]),
  'creakingrosegold': dict(
-    name='Creaking Rose Gold', short='Crg', prefix='creaking_rose', repo='creaking-rose-gold',
+    name='Creaking Rose Gold Equipment', short='Crg', prefix='creaking_rose', repo='creaking-rose-gold',
     desc="Upgrades Rose Gold Equipment's tools and armor to creaking rose gold: armor that shrugs off hits like a creaking. Requires Rose Gold Equipment.",
     hue=14, sat=0.62,    # pinkish orange pastel
     effect='creaking_rosey', effect_name='Creaking Rosey', effect_desc='Sometimes shrugs off a hit completely, more often while sneaking',

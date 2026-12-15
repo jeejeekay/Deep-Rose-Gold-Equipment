@@ -1,5 +1,5 @@
 # Builds both loaders on every push. Results: GitHub repo -> "Actions" tab.
-# Deep Rose Gold needs Rose Gold Equipment to run, so each job first builds RGE from the
+# Deep Rose Gold Equipment needs Rose Gold Equipment to run, so each job first builds RGE from the
 # same-named branch of jeejeekay/rose-gold-equipment and drops its jar into <loader>/libs/.
 # Each Minecraft branch has its own copy of this file; only the Java versions differ.
 name: build

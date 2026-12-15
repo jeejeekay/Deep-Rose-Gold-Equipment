@@ -1,4 +1,4 @@
-# Developing Deep Rose Gold
+# Developing Deep Rose Gold Equipment
 
 Same layout as RGE and Wither Rose Gold: one branch per Minecraft version (`mc/1.21.11`, `mc/26.1`, `mc/26.2`,
 `mc/26.3`), each with a `neoforge/` and a `fabric/` folder. To run it from the source, put the matching RGE jar in

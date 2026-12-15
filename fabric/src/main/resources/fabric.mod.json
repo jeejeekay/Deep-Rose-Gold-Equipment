@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "deeprosegold",
   "version": "${version}",
-  "name": "Deep Rose Gold",
+  "name": "Deep Rose Gold Equipment",
   "description": "Upgrades Rose Gold Equipment's tools and armor to deep rose gold: echo shards, the warden's sonic boom and echolocation. Requires Rose Gold Equipment.",
   "authors": [
     "igobyjake"
