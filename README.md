@@ -5,7 +5,7 @@ Upgrade rose gold tools and armor to deep rose gold in a smithing table.
 
 - **Smithing template:** found in ancient city chests, and every warden drops one.
 - **Tools and armor:** diamond strength with rose gold's mining speed and enchantability.
-- **Full set: Deep Rosey**
+- **Full set: Deepsight**
   - *Sonic counter:* things that hurt you sometimes get a small warden sonic boom back.
   - *Echolocation:* mobs making noise glow through walls. Sneak to send out a heartbeat that outlines every mob nearby.
 - **Potion of Deep Vision:** awkward potion + echo shard. Echolocation without the armor (3:00, or 8:00 with redstone).

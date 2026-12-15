@@ -11,7 +11,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Full-set helpers. While a player wears the whole set they have the "Deep Rosey" effect,
+ * Full-set helpers. While a player wears the whole set they have the "Deepsight" effect,
  * so the bonus shows in the inventory. Vanilla-only (same file on Fabric and NeoForge).
  */
 public final class SetBonus {
