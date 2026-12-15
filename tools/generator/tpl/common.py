@@ -522,8 +522,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Client only: the tools' pull-out shine. Right after you switch to a tool (or a different item lands in your
- * selected slot) this returns the frame number 0..7 for about half a second, otherwise -1. The tools' item model
+ * Client only: the tools' pull-out shine. After you switch to a tool (or a different item lands in your selected
+ * slot) and it has finished coming up into view, this returns the frame number 0..7 for about half a second,
+ * otherwise -1. "Up" = vanilla's raise has had time to run and the attack meter is full again (the hand stays
+ * lowered while it recharges, so a slow axe shines later than a hoe). The tools' item model
  * definitions (items/*.json) "range_dispatch" on this property (@@MOD@@:pullout) to show <tool>_pullout_<frame>,
  * made by pullout.py; -1 falls back to the normal model. Only your own selected tool plays it (hand and hotbar).
  */
@@ -535,18 +537,26 @@ public record PulloutShine() implements RangeSelectItemModelProperty {
 
     private static int lastSlot = -1;
     private static Item lastItem;
-    private static long switchedAt = Long.MIN_VALUE / 2;
+    private static final int MIN_RAISE_TICKS = 6;   // vanilla lowers the old item and raises the new one over about 5 ticks
+    private static final int MAX_WAIT_TICKS = 40;   // never wait longer than 2 s (e.g. very slow modded attack speeds)
+    private static int waiting = -1;                // ticks since the switch while the tool is still coming up; -1 = not waiting
+    private static long shineAt = Long.MIN_VALUE / 2;
 
-    /** Every client tick: notices when the selected slot or the item in it changes. */
+    /** Every client tick: notices when the selected slot or the item in it changes, then starts the shine once the tool is up. */
     public static void tick(Minecraft mc) {
         LocalPlayer player = mc.player;
-        if (player == null) { lastSlot = -1; lastItem = null; return; }
+        if (player == null) { lastSlot = -1; lastItem = null; waiting = -1; return; }
         int slot = player.getInventory().getSelectedSlot();
         Item item = player.getInventory().getSelectedItem().getItem();
         if (slot != lastSlot || item != lastItem) {
             lastSlot = slot;
             lastItem = item;
-            switchedAt = System.currentTimeMillis();
+            waiting = 0;
+        }
+        if (waiting >= 0 && ++waiting >= MIN_RAISE_TICKS
+                && (player.getAttackStrengthScale(0.0F) >= 0.95F || waiting >= MAX_WAIT_TICKS)) {
+            waiting = -1;
+            shineAt = System.currentTimeMillis();
         }
     }
 
@@ -554,7 +564,7 @@ public record PulloutShine() implements RangeSelectItemModelProperty {
     public float get(ItemStack stack, ClientLevel level, ItemOwner owner, int seed) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || stack != player.getInventory().getSelectedItem()) return -1;
-        long t = System.currentTimeMillis() - switchedAt;
+        long t = System.currentTimeMillis() - shineAt;
         return t >= 0 && t < FRAMES * FRAME_MS ? (float) (t / FRAME_MS) : -1;
     }
 
