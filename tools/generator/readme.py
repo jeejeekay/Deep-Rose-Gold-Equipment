@@ -10,7 +10,8 @@ if MOD == 'deeprosegold':
 - **Potion of Deep Vision:** awkward potion + echo shard. Echolocation without the armor (3:00, or 8:00 with redstone).'''
 else:
     where = 'woodland mansion chests'
-    bonus = '''- **Full set: Creaky:** hits from mobs and players sometimes do no damage at all, more often while sneaking.'''
+    bonus = '''- **Full set: Creaky:** hits from mobs and players sometimes do no damage at all, more often while sneaking.
+- **Potion of Creaking:** awkward potion + resin brick. The deflect without the armor (3:00, or 8:00 with redstone).'''
 
 readme = f'''# {m['name']}
 

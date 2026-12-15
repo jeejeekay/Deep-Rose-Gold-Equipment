@@ -18,7 +18,7 @@ public final class DrgGameTests {
         event.register(Registries.TEST_FUNCTION, helper -> {
             helper.register(id("set_bonus"), DrgChecks::setBonus);
             helper.register(id("sonic_counter"), DrgChecks::sonicCounter);
-            helper.register(id("deep_vision_brews"), DrgChecks::deepVisionBrews);
+            helper.register(id("potion_brews"), DrgChecks::potionBrews);
             helper.register(id("showcase_loads"), DrgChecks::showcaseLoads);
         });
     }
