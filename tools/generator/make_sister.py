@@ -11,6 +11,7 @@ import retex
 
 MOD, BR = sys.argv[1], sys.argv[2]
 m = MODS[MOD]; P = m['prefix']; U = P.upper(); Mod = m['short']
+MAT = m['name'].replace(' Equipment', '')   # the material: 'Deep Rose Gold' (item names), the mod is '... Equipment'
 KIND = 'deep' if MOD == 'deeprosegold' else 'creaking'
 WRG = '/home/claude/wither-rose-gold'; RGE = '/home/claude/rose-gold-equipment'
 OUT = f'/home/claude/{m["repo"]}'
@@ -148,10 +149,14 @@ if os.path.exists(p):
 
 # ---- resources (same on both loaders)
 VAN = '/home/claude/vanilla/assets/minecraft/textures'   # vanilla 26.3 textures (shading source for worn armor)
+# Texture look (Jake picked saturation 85%, lightness +10 for both on 2026-12-15). Jake's hand-edited PNGs in
+# <PC>\<mod folder>\textures override these at build time (apply-textures.ps1).
+T = dict(ramp=MOD, sat=0.85, light=0.10, outline=0.30) | m.get('tex', {})
 def recolor(png, wood=False):
-    src = io.BytesIO(png); out = io.BytesIO(); retex.recolor_item(MOD, src, out, keep_wood=wood); return out.getvalue()
+    src = io.BytesIO(png); out = io.BytesIO()
+    retex.recolor_item_v(T['ramp'], src, out, keep_wood=wood, sat_mul=T['sat'], light_add=T['light'], outline=T['outline']); return out.getvalue()
 def recolor_worn(png, layer):
-    out = io.BytesIO(); retex.recolor_worn(MOD, f'{VAN}/entity/equipment/{layer}/gold.png', io.BytesIO(png), out); return out.getvalue()
+    out = io.BytesIO(); retex.recolor_worn_v(T['ramp'], f'{VAN}/entity/equipment/{layer}/gold.png', io.BytesIO(png), out, T['sat'], T['light']); return out.getvalue()
 RT = 'neoforge/src/main/resources/assets/rosegoldequipment/textures'
 for L in ['neoforge', 'fabric']:
     R = f'{L}/src/main/resources'
@@ -177,8 +182,8 @@ for L in ['neoforge', 'fabric']:
     w(f'{A}/items/{P}_smithing_template.json', json.dumps({"model": {"type": "minecraft:model", "model": f"{MOD}:item/{P}_smithing_template"}}, indent=2) + '\n')
     # lang
     lang = {f"itemgroup.{MOD}.{P}_gold_group": m['name'],
-            f"item.{MOD}.{P}_gold_ingot": f"{m['name']} Ingot",
-            f"item.{MOD}.{P}_smithing_template": f"{m['name'].replace(' Gold', '')} Smithing Template",
+            f"item.{MOD}.{P}_gold_ingot": f"{MAT} Ingot",
+            f"item.{MOD}.{P}_smithing_template": f"{MAT.replace(' Gold', '')} Smithing Template",
             f"effect.{MOD}.{m['effect']}": m['effect_name'],
             f"effect.{MOD}.{m['effect']}.description": m['effect_desc'],
             f"item.{MOD}.armor.set_bonus": f"Set Bonus: {m['effect_name']}",
@@ -188,7 +193,7 @@ for L in ['neoforge', 'fabric']:
             f"{MOD}.configuration.section.{MOD}.local.toml": f"{m['name']} Settings",
             f"{MOD}.configuration.section.{MOD}.local.toml.title": f"{m['name']} Settings"}
     for t in TOOLS + ['spear'] + ARMOR:
-        lang[f"item.{MOD}.{P}_golden_{t}"] = f"{m['name'].replace(' Gold', '')} Golden {t.capitalize()}"
+        lang[f"item.{MOD}.{P}_golden_{t}"] = f"{MAT.replace(' Gold', '')} Golden {t.capitalize()}"
     if KIND == 'deep':
         lang.update({f"effect.{MOD}.deep_vision": "Deep Vision",
                      f"effect.{MOD}.deep_vision.description": "Sense mobs through walls, like the full set's echolocation",
@@ -198,7 +203,7 @@ for L in ['neoforge', 'fabric']:
                      "item.minecraft.tipped_arrow.effect.deep_vision": "Arrow of Deep Vision"})
         # effect icon: vanilla's night vision eye in teal
         icon = Image.open(f'{VAN}/mob_effect/night_vision.png').convert('RGBA'); b = io.BytesIO(); icon.save(b, 'PNG')
-        out = io.BytesIO(); retex.recolor_item(MOD, io.BytesIO(b.getvalue()), out); w(f'{A}/textures/mob_effect/deep_vision.png', out.getvalue())
+        out = io.BytesIO(); retex.recolor_item_v(T['ramp'], io.BytesIO(b.getvalue()), out, sat_mul=T['sat'], light_add=T['light'], outline=T['outline']); w(f'{A}/textures/mob_effect/deep_vision.png', out.getvalue())
         if BR == 'mc/26.3':   # 26.3: brewing is data-driven (one recipe per bottle kind)
             def brew(name, inp_item, inp_potion, reagent, out_item, out_potion):
                 w(f'{D}/recipe/brewing/{name}.json', json.dumps({"type": "minecraft:brewing",

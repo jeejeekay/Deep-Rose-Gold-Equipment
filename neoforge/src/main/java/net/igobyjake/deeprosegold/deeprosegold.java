@@ -18,7 +18,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.slf4j.Logger;
 
-// Deep Rose Gold: a sister mod of Rose Gold Equipment (which must be installed too).
+// Deep Rose Gold Equipment: a sister mod of Rose Gold Equipment (which must be installed too).
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(deeprosegold.MOD_ID)
 public class deeprosegold {

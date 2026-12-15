@@ -1,4 +1,4 @@
-# Gives every Deep Rose Gold item and builds an armor stand wearing the full set.
+# Gives every Deep Rose Gold Equipment item and builds an armor stand wearing the full set.
 # Run in a creative test world: /function deeprosegold:showcase
 give @s deeprosegold:deep_rose_gold_ingot
 give @s deeprosegold:deep_rose_smithing_template

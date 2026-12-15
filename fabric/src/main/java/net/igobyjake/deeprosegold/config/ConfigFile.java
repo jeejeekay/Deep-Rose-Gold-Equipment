@@ -42,7 +42,7 @@ public final class ConfigFile {
 
     public static void save() {
         JsonObject json = new JsonObject();
-        json.addProperty("_comment", "Deep Rose Gold settings. Chances are 0-1, cooldowns/intervals are in ticks (20 = 1 second), ranges in blocks.");
+        json.addProperty("_comment", "Deep Rose Gold Equipment settings. Chances are 0-1, cooldowns/intervals are in ticks (20 = 1 second), ranges in blocks.");
         json.addProperty("sonic_counter_chance", DrgConfig.sonicCounterChance);
         json.addProperty("sonic_counter_damage", DrgConfig.sonicCounterDamage);
         json.addProperty("sonic_counter_cooldown", DrgConfig.sonicCounterCooldown);

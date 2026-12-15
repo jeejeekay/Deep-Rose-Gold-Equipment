@@ -24,7 +24,7 @@ description='''${mod_description}'''
     ordering="NONE"
     side="BOTH"
 
-# Deep Rose Gold upgrades Rose Gold Equipment's gear, so Rose Gold Equipment must be installed.
+# Deep Rose Gold Equipment upgrades Rose Gold Equipment's gear, so Rose Gold Equipment must be installed.
 [[dependencies.${mod_id}]]
     modId="rosegoldequipment"
     type="required"

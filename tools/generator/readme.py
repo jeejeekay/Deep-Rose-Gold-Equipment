@@ -15,7 +15,7 @@ else:
 readme = f'''# {m['name']}
 
 A sister mod to [Rose Gold Equipment](https://github.com/jeejeekay/rose-gold-equipment), which must be installed too.
-Upgrade rose gold tools and armor to {m['name'].lower()} in a smithing table.
+Upgrade rose gold tools and armor to {m['name'].replace(' Equipment', '').lower()} in a smithing table.
 
 - **Smithing template:** found in {where}.
 - **Tools and armor:** diamond strength with rose gold's mining speed and enchantability.
