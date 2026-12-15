@@ -8,7 +8,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * NeoForge side of the settings: config/deeprosegold-local.toml, also editable in game from
- * Mods -> Deep Rose Gold -> Config (NeoForge draws that screen for us). Whenever the file is
+ * Mods -> Deep Rose Gold Equipment -> Config (NeoForge draws that screen for us). Whenever the file is
  * loaded or changed, the values are copied into DrgConfig.
  */
 public final class ModConfigs {

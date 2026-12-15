@@ -1,7 +1,7 @@
 package net.igobyjake.deeprosegold.config;
 
 /**
- * Deep Rose Gold's settings, as plain values the rest of the mod reads every time it uses them,
+ * Deep Rose Gold Equipment's settings, as plain values the rest of the mod reads every time it uses them,
  * so changes apply straight away (no restart).
  *
  * The loader keeps these up to date: NeoForge from its config file in config/ (and its built-in
