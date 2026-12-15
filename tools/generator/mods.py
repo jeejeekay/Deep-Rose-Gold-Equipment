@@ -9,8 +9,6 @@ MODS = {
     repair='minecraft:echo_shard',
     ingot_recipe=['minecraft:echo_shard']*4 + ['rosegoldequipment:rose_gold_ingot']*4 + ['minecraft:resin_clump'],
     template_copy=dict(below='minecraft:sculk', around='minecraft:cobbled_deepslate'),
-    template_texture='minecraft:item/netherite_upgrade_smithing_template',
-    template_desc='Upgrades rose gold equipment to deep rose gold',
     template_sources=[('chests/ancient_city', 0.2), ('entities/warden', 1.0)],
     configs=[  # (key, type, default, min, max, name, tooltip)
       ('sonic_counter_chance','double',0.25,0.0,1.0,'Sonic Counter Chance','Chance (0-1) that something hitting you gets a sonic boom back.'),
@@ -32,8 +30,6 @@ MODS = {
     repair='minecraft:resin_clump',
     ingot_recipe=['minecraft:resin_clump']*4 + ['rosegoldequipment:rose_gold_ingot']*4 + ['minecraft:pale_oak_log'],
     template_copy=dict(below='minecraft:pale_oak_log', around='minecraft:resin_clump'),
-    template_texture='minecraft:item/netherite_upgrade_smithing_template',
-    template_desc='Upgrades rose gold equipment to creaking rose gold',
     template_sources=[('chests/woodland_mansion', 0.25)],
     configs=[
       ('deflect_chance','double',0.25,0.0,1.0,'Deflect Chance','Chance (0-1) that a hit from a mob or player does no damage at all.'),
