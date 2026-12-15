@@ -15,7 +15,7 @@ public class ModEffects {
     // Shown while wearing the full set (icon: textures/mob_effect/<id>.png).
     public static final DeferredHolder<MobEffect, MobEffect> SET_BONUS = MOB_EFFECTS.register(SetBonus.EFFECT_ID.getPath(), SetBonusEffect::new);
 
-    // Deep Vision: echolocation without the armor (client/Echolocation checks for it).
+    // Deep Vision: the set bonus without the armor.
     public static final DeferredHolder<MobEffect, MobEffect> DEEP_VISION = MOB_EFFECTS.register("deep_vision", DeepVisionEffect::new);
 
     // Potion of Deep Vision: awkward potion + echo shard; redstone makes it last longer (times like night vision).

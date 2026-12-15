@@ -8,11 +8,10 @@
     "rosegoldequipment:rose_gold_ingot",
     "rosegoldequipment:rose_gold_ingot",
     "rosegoldequipment:rose_gold_ingot",
-    "rosegoldequipment:rose_gold_ingot",
-    "minecraft:resin_clump"
+    "rosegoldequipment:rose_gold_ingot"
   ],
   "result": {
-    "count": 4,
+    "count": 1,
     "id": "deeprosegold:deep_rose_gold_ingot"
   }
 }

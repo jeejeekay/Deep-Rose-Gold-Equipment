@@ -1,8 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "A": "minecraft:cobbled_deepslate",
-    "C": "minecraft:sculk",
+    "A": "minecraft:echo_shard",
+    "C": "minecraft:cobbled_deepslate",
     "T": "deeprosegold:deep_rose_smithing_template"
   },
   "pattern": [

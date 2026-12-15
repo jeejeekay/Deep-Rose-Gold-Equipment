@@ -1,7 +1,7 @@
 {
   "type": "minecraft:function",
   "environment": "minecraft:default",
-  "function": "deeprosegold:deep_vision_brews",
+  "function": "deeprosegold:potion_brews",
   "max_ticks": 100,
   "required": true,
   "setup_ticks": 0,
