@@ -114,27 +114,28 @@ for L in ['neoforge', 'fabric']:
         w(f'{L}/src/main/resources/{MOD}.mixins.json', json.dumps({
             "required": True, "package": f"net.igobyjake.{MOD}.mixin", "compatibilityLevel": "JAVA_21",
             "mixins": [], "client": client_mixins, "injectors": {"defaultRequire": 1}}, indent=2) + '\n')
+    PT = m['potion']
+    w(pkg(L, f"effect/{PT['cls']}.java"), fill(common.POTION_EFFECT).replace('@@PNAME@@', PT['name']).replace('@@PDOC@@', PT['doc']).replace('@@PCLS@@', PT['cls']).replace('@@PCOLOR@@', PT['color']))
     if L == 'fabric':
         w(pkg(L, 'mixin/EquipmentLayerRendererMixin.java'),
           fill(common.SHINE_MIXIN).replace('@@GLINT@@', fill(common.SHINE_MIXIN_GLINT) if BR == 'mc/26.3' else ''))
     if KIND == 'deep':
         w(pkg(L, 'effect/SonicCounter.java'), fill(common.SONIC))
         w(pkg(L, 'client/Echolocation.java'), fill(common.ECHO))
-        w(pkg(L, 'effect/DeepVisionEffect.java'), fill(common.DEEP_VISION_EFFECT))
         w(pkg(L, 'mixin/EntityGlowMixin.java'), fill(common.GLOW_MIXIN))
     else:
         w(pkg(L, 'effect/Deflect.java'), fill(common.DEFLECT))
         w(pkg(L, 'client/SneakCreak.java'), fill(common.SNEAK_CREAK))
 w(pkg('neoforge', 'config/ModConfigs.java'), configs.neo_configs(m, MOD, Mod, cfg_type, cfg_file))
 w(pkg('neoforge', 'item/ModCreativeModeTabs.java'), loader.neo_tabs(m, MOD, U))
-w(pkg('neoforge', 'effect/ModEffects.java'), loader.neo_effects(MOD, KIND))
+w(pkg('neoforge', 'effect/ModEffects.java'), loader.neo_effects(MOD, m['potion']))
 w(pkg('neoforge', f'{MOD}.java'), loader.neo_main(m, MOD, KIND, cfg_file, BR))
 w(pkg('neoforge', f'{MOD}client.java'), loader.neo_client(m, MOD, KIND))
 w(pkg('fabric', 'config/ConfigFile.java'), configs.fabric_configfile(m, MOD, Mod))
 w(pkg('fabric', 'config/ClothConfigScreen.java'), configs.cloth(m, MOD, Mod))
 w(pkg('fabric', 'config/ModMenuIntegration.java'), configs.modmenu(m, MOD))
 w(pkg('fabric', 'item/ModItemGroups.java'), loader.fabric_groups(m, MOD, U, show(WRG, 'fabric/src/main/java/net/igobyjake/witherrosegold/item/ModItemGroups.java').decode()))
-w(pkg('fabric', 'effect/ModEffects.java'), loader.fabric_effects(MOD, KIND))
+w(pkg('fabric', 'effect/ModEffects.java'), loader.fabric_effects(MOD, m['potion']))
 w(pkg('fabric', f'{MOD}.java'), loader.fabric_main(m, MOD, U, KIND, m['template_sources'], BR))
 w(pkg('fabric', f'{MOD}client.java'), loader.fabric_client(m, MOD, KIND))
 # GameTests
@@ -209,30 +210,30 @@ for L in ['neoforge', 'fabric']:
             f"{MOD}.configuration.section.{MOD}.local.toml.title": f"{m['name']} Settings"}
     for t in TOOLS + ['spear'] + ARMOR:
         lang[f"item.{MOD}.{P}_golden_{t}"] = f"{m['word']} Rose {t.capitalize()}"   # Jake 2026-12-15: "Creaky Rose Sword", "Deep Rose Ingot"
-    if KIND == 'deep':
-        lang.update({f"effect.{MOD}.deep_vision": "Deep Vision",
-                     f"effect.{MOD}.deep_vision.description": "Sense mobs through walls, like the full set's echolocation",
-                     "item.minecraft.potion.effect.deep_vision": "Potion of Deep Vision",
-                     "item.minecraft.splash_potion.effect.deep_vision": "Splash Potion of Deep Vision",
-                     "item.minecraft.lingering_potion.effect.deep_vision": "Lingering Potion of Deep Vision",
-                     "item.minecraft.tipped_arrow.effect.deep_vision": "Arrow of Deep Vision"})
-        # effect icon: vanilla's night vision eye in teal
-        icon = Image.open(f'{VAN}/mob_effect/night_vision.png').convert('RGBA'); b = io.BytesIO(); icon.save(b, 'PNG')
-        out = io.BytesIO(); retex.recolor_item(T['ramp'], io.BytesIO(b.getvalue()), out, sat_mul=T['sat'], light_add=T['light'], outline=T['outline']); w(f'{A}/textures/mob_effect/deep_vision.png', out.getvalue())
-        if BR == 'mc/26.3':   # 26.3: brewing is data-driven (one recipe per bottle kind)
-            def brew(name, inp_item, inp_potion, reagent, out_item, out_potion):
-                w(f'{D}/recipe/brewing/{name}.json', json.dumps({"type": "minecraft:brewing",
-                    "input": {"item": inp_item, "potion_contents": {"potions": inp_potion}},
-                    "output": {"components": {"minecraft:potion_contents": {"potion": out_potion}}, "id": out_item},
-                    "reagent": {"item": reagent}}, indent=2) + '\n')
-            dv, ldv = f'{MOD}:deep_vision', f'{MOD}:long_deep_vision'
-            for b_ in ['potion', 'splash_potion', 'lingering_potion']:
-                brew(f'{b_}_awkward_echo_shard', f'minecraft:{b_}', 'minecraft:awkward', 'minecraft:echo_shard', f'minecraft:{b_}', dv)
-                brew(f'{b_}_deep_vision_redstone', f'minecraft:{b_}', dv, 'minecraft:redstone', f'minecraft:{b_}', ldv)
-            for p_ in [dv, ldv]:
-                n_ = p_.split(':')[1]
-                brew(f'potion_{n_}_gunpowder', 'minecraft:potion', p_, 'minecraft:gunpowder', 'minecraft:splash_potion', p_)
-                brew(f'splash_potion_{n_}_dragon_breath', 'minecraft:splash_potion', p_, 'minecraft:dragon_breath', 'minecraft:lingering_potion', p_)
+    PT = m['potion']; pid, pn = PT['id'], PT['name']
+    lang.update({f"effect.{MOD}.{pid}": pn,
+                 f"effect.{MOD}.{pid}.description": PT['desc'],
+                 f"item.minecraft.potion.effect.{pid}": f"Potion of {pn}",
+                 f"item.minecraft.splash_potion.effect.{pid}": f"Splash Potion of {pn}",
+                 f"item.minecraft.lingering_potion.effect.{pid}": f"Lingering Potion of {pn}",
+                 f"item.minecraft.tipped_arrow.effect.{pid}": f"Arrow of {pn}"})
+    # effect icon: a vanilla effect icon in the mod's colours
+    icon = Image.open(f"{VAN}/mob_effect/{PT['icon']}.png").convert('RGBA'); b = io.BytesIO(); icon.save(b, 'PNG')
+    out = io.BytesIO(); retex.recolor_item(T['ramp'], io.BytesIO(b.getvalue()), out, sat_mul=T['sat'], light_add=T['light'], outline=T['outline']); w(f'{A}/textures/mob_effect/{pid}.png', out.getvalue())
+    if BR == 'mc/26.3':   # 26.3: brewing is data-driven (one recipe per bottle kind)
+        def brew(name, inp_item, inp_potion, reagent, out_item, out_potion):
+            w(f'{D}/recipe/brewing/{name}.json', json.dumps({"type": "minecraft:brewing",
+                "input": {"item": inp_item, "potion_contents": {"potions": inp_potion}},
+                "output": {"components": {"minecraft:potion_contents": {"potion": out_potion}}, "id": out_item},
+                "reagent": {"item": reagent}}, indent=2) + '\n')
+        dv, ldv = f'{MOD}:{pid}', f'{MOD}:long_{pid}'
+        for b_ in ['potion', 'splash_potion', 'lingering_potion']:
+            brew(f"{b_}_awkward_{PT['reagent']}", f'minecraft:{b_}', 'minecraft:awkward', f"minecraft:{PT['reagent']}", f'minecraft:{b_}', dv)
+            brew(f'{b_}_{pid}_redstone', f'minecraft:{b_}', dv, 'minecraft:redstone', f'minecraft:{b_}', ldv)
+        for p_ in [dv, ldv]:
+            n_ = p_.split(':')[1]
+            brew(f'potion_{n_}_gunpowder', 'minecraft:potion', p_, 'minecraft:gunpowder', 'minecraft:splash_potion', p_)
+            brew(f'splash_potion_{n_}_dragon_breath', 'minecraft:splash_potion', p_, 'minecraft:dragon_breath', 'minecraft:lingering_potion', p_)
     for k, t, dflt, lo, hi, name, tip in m['configs']:
         lang[f"{MOD}.configuration.{k}"] = name; lang[f"{MOD}.configuration.{k}.tooltip"] = tip
     w(f'{A}/lang/en_us.json', json.dumps(lang, indent=2, ensure_ascii=False) + '\n')
@@ -243,7 +244,7 @@ for L in ['neoforge', 'fabric']:
         "key": {"A": tc['around'], "C": tc['below'], "T": I(f'{P}_smithing_template')},
         "pattern": ["ATA", "ACA", "AAA"], "result": {"count": 2, "id": I(f'{P}_smithing_template')}}, indent=2) + '\n')
     w(f'{D}/recipe/{P}_gold_ingot.json', json.dumps({"type": "minecraft:crafting_shapeless",
-        "ingredients": m['ingot_recipe'], "result": {"count": 4, "id": I(f'{P}_gold_ingot')}}, indent=2) + '\n')
+        "ingredients": m['ingot_recipe'], "result": {"count": m['ingot_count'], "id": I(f'{P}_gold_ingot')}}, indent=2) + '\n')
     for t in TOOLS + ['spear'] + ARMOR:
         w(f'{D}/recipe/{P}_golden_{t}_smithing.json', json.dumps({"type": "minecraft:smithing_transform",
             "addition": I(f'{P}_gold_ingot'), "base": f"rosegoldequipment:rose_golden_{t}",

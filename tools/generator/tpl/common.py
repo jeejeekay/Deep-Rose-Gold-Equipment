@@ -396,7 +396,7 @@ public final class Deflect {
     public static boolean tryDeflect(LivingEntity victim, DamageSource source) {
         if (!(victim.level() instanceof ServerLevel level)) return false;
         if (source.getEntity() == null || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
-        if (!SetBonus.hasFullSet(victim)) return false;
+        if (!SetBonus.hasFullSet(victim) && !victim.hasEffect(ModEffects.CREAKING)) return false;   // full set, or the Potion of Creaking
         double chance = CrgConfig.deflectChance * (victim.isCrouching() ? CrgConfig.sneakDeflectMultiplier : 1.0);
         if (victim.getRandom().nextFloat() >= chance) return false;
         level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.CREAKING_SWAY, SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -436,15 +436,15 @@ public final class SneakCreak {
 }
 '''
 
-DEEP_VISION_EFFECT = '''package net.igobyjake.@@MOD@@.effect;
+POTION_EFFECT = '''package net.igobyjake.@@MOD@@.effect;
 
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 
-/** Deep Vision (from the potion): echolocation without the armor. Does nothing by itself; client/Echolocation checks for it. */
-public class DeepVisionEffect extends MobEffect {
-    public DeepVisionEffect() {
-        super(MobEffectCategory.BENEFICIAL, 0x2F8F8A);
+/** @@PNAME@@ (from the potion): @@PDOC@@ */
+public class @@PCLS@@ extends MobEffect {
+    public @@PCLS@@() {
+        super(MobEffectCategory.BENEFICIAL, @@PCOLOR@@);
     }
 }
 '''

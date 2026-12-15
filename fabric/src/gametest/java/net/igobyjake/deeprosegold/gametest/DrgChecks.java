@@ -84,7 +84,7 @@ public final class DrgChecks {
     }
 
     /** Awkward potion + echo shard brews Deep Vision (26.3: the brewing recipe file loaded). */
-    public static void deepVisionBrews(GameTestHelper h) {
+    public static void potionBrews(GameTestHelper h) {
         h.assertTrue(BuiltInRegistries.POTION.get(Identifier.fromNamespaceAndPath(MOD, "long_deep_vision")).isPresent(), "long deep vision potion missing");
         ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(MOD, "brewing/potion_awkward_echo_shard"));
         h.assertTrue(h.getLevel().recipeAccess().byKey(key).isPresent(), "the deep vision brewing recipe didn't load");
