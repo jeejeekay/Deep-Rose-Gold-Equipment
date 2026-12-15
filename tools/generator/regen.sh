@@ -8,3 +8,4 @@ python3 /home/claude/sister/readme.py $MOD /home/claude/$REPO
 mkdir -p /home/claude/$REPO/tools/generator/tpl
 cp /home/claude/sister/{make_sister.py,mods.py,readme.py,retex.py,regen.sh} /home/claude/$REPO/tools/generator/
 cp /home/claude/sister/tpl/*.py /home/claude/$REPO/tools/generator/tpl/
+mkdir -p /home/claude/$REPO/tools/generator/assets && cp /home/claude/sister/assets/*.png /home/claude/$REPO/tools/generator/assets/
