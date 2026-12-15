@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/spear_in_hand",
+  "textures": {
+    "layer0": "deeprosegold:item/deep_rose_golden_spear_in_hand_pullout_5"
+  }
+}

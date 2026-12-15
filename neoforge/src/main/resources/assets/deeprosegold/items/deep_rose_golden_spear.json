@@ -4,8 +4,70 @@
     "cases": [
       {
         "model": {
-          "type": "minecraft:model",
-          "model": "deeprosegold:item/deep_rose_golden_spear"
+          "type": "minecraft:range_dispatch",
+          "property": "deeprosegold:pullout",
+          "entries": [
+            {
+              "threshold": 0,
+              "model": {
+                "type": "minecraft:model",
+                "model": "deeprosegold:item/deep_rose_golden_spear_pullout_0"
+              }
+            },
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "deeprosegold:item/deep_rose_golden_spear_pullout_1"
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "deeprosegold:item/deep_rose_golden_spear_pullout_2"
+              }
+            },
+            {
+              "threshold": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "deeprosegold:item/deep_rose_golden_spear_pullout_3"
+              }
+            },
+            {
+              "threshold": 4,
+              "model": {
+                "type": "minecraft:model",
+                "model": "deeprosegold:item/deep_rose_golden_spear_pullout_4"
+              }
+            },
+            {
+              "threshold": 5,
+              "model": {
+                "type": "minecraft:model",
+                "model": "deeprosegold:item/deep_rose_golden_spear_pullout_5"
+              }
+            },
+            {
+              "threshold": 6,
+              "model": {
+                "type": "minecraft:model",
+                "model": "deeprosegold:item/deep_rose_golden_spear_pullout_6"
+              }
+            },
+            {
+              "threshold": 7,
+              "model": {
+                "type": "minecraft:model",
+                "model": "deeprosegold:item/deep_rose_golden_spear_pullout_7"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "deeprosegold:item/deep_rose_golden_spear"
+          }
         },
         "when": [
           "gui",
@@ -16,8 +78,70 @@
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "deeprosegold:item/deep_rose_golden_spear_in_hand"
+      "type": "minecraft:range_dispatch",
+      "property": "deeprosegold:pullout",
+      "entries": [
+        {
+          "threshold": 0,
+          "model": {
+            "type": "minecraft:model",
+            "model": "deeprosegold:item/deep_rose_golden_spear_in_hand_pullout_0"
+          }
+        },
+        {
+          "threshold": 1,
+          "model": {
+            "type": "minecraft:model",
+            "model": "deeprosegold:item/deep_rose_golden_spear_in_hand_pullout_1"
+          }
+        },
+        {
+          "threshold": 2,
+          "model": {
+            "type": "minecraft:model",
+            "model": "deeprosegold:item/deep_rose_golden_spear_in_hand_pullout_2"
+          }
+        },
+        {
+          "threshold": 3,
+          "model": {
+            "type": "minecraft:model",
+            "model": "deeprosegold:item/deep_rose_golden_spear_in_hand_pullout_3"
+          }
+        },
+        {
+          "threshold": 4,
+          "model": {
+            "type": "minecraft:model",
+            "model": "deeprosegold:item/deep_rose_golden_spear_in_hand_pullout_4"
+          }
+        },
+        {
+          "threshold": 5,
+          "model": {
+            "type": "minecraft:model",
+            "model": "deeprosegold:item/deep_rose_golden_spear_in_hand_pullout_5"
+          }
+        },
+        {
+          "threshold": 6,
+          "model": {
+            "type": "minecraft:model",
+            "model": "deeprosegold:item/deep_rose_golden_spear_in_hand_pullout_6"
+          }
+        },
+        {
+          "threshold": 7,
+          "model": {
+            "type": "minecraft:model",
+            "model": "deeprosegold:item/deep_rose_golden_spear_in_hand_pullout_7"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "deeprosegold:item/deep_rose_golden_spear_in_hand"
+      }
     },
     "property": "minecraft:display_context"
   },

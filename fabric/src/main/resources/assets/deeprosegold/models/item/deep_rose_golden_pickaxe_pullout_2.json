@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "deeprosegold:item/deep_rose_golden_pickaxe_pullout_2"
+  }
+}
