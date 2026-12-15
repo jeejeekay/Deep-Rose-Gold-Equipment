@@ -4,7 +4,7 @@ MODS = {
     name='Deep Rose Gold Equipment', short='Drg', prefix='deep_rose', repo='deep-rose-gold-equipment',
     desc="Upgrades Rose Gold Equipment's tools and armor to deep rose gold: echo shards, the warden's sonic boom and echolocation. Requires Rose Gold Equipment.",
     hue=172, sat=0.38,   # pastel teal
-    effect='deep_rosey', effect_name='Deep Rosey', effect_desc='Answers hits with a sonic boom and hears every mob nearby',
+    effect='deep_rosey', effect_name='Deepsight', word='Deep', effect_desc='Answers hits with a sonic boom and hears every mob nearby',
     effect_color='0x6FC9C0',
     repair='minecraft:echo_shard',
     ingot_recipe=['minecraft:echo_shard']*4 + ['rosegoldequipment:rose_gold_ingot']*4 + ['minecraft:resin_clump'],
@@ -21,13 +21,13 @@ MODS = {
       ('echolocation_range','double',32.0,4.0,64.0,'Echolocation Range','How far (blocks) you sense mobs.'),
       ('echolocation_full_glow','double',8.0,0.0,64.0,'Full Glow Distance','Mobs this close (blocks) glow brightest; farther ones fade.'),
       ('heartbeat_interval','int',100,20,1200,'Heartbeat Interval','Ticks between heartbeats (20 = 1 second).'),
-      ('set_bonus_effect','bool',True,None,None,'Show Deep Rosey Effect',"Show the 'Deep Rosey' effect while the full set is worn. The bonus works either way."),
+      ('set_bonus_effect','bool',True,None,None,'Show Deepsight Effect',"Show the 'Deepsight' effect while the full set is worn. The bonus works either way."),
     ]),
  'creakingrosegold': dict(
     name='Creaking Rose Gold Equipment', short='Crg', prefix='creaking_rose', repo='creaking-rose-gold',
     desc="Upgrades Rose Gold Equipment's tools and armor to creaking rose gold: armor that shrugs off hits like a creaking. Requires Rose Gold Equipment.",
     hue=14, sat=0.62,    # pinkish orange pastel
-    effect='creaking_rosey', effect_name='Creaking Rosey', effect_desc='Sometimes shrugs off a hit completely, more often while sneaking',
+    effect='creaking_rosey', effect_name='Creaky', word='Creaky', effect_desc='Sometimes shrugs off a hit completely, more often while sneaking',
     effect_color='0xF0A487',
     repair='minecraft:resin_clump',
     ingot_recipe=['minecraft:resin_clump']*4 + ['rosegoldequipment:rose_gold_ingot']*4 + ['minecraft:pale_oak_log'],
@@ -38,7 +38,7 @@ MODS = {
     configs=[
       ('deflect_chance','double',0.25,0.0,1.0,'Deflect Chance','Chance (0-1) that a hit from a mob or player does no damage at all.'),
       ('sneak_deflect_multiplier','double',2.0,0.0,10.0,'Sneaking Multiplier','The deflect chance is multiplied by this while sneaking (2 = 25% becomes 50%).'),
-      ('set_bonus_effect','bool',True,None,None,'Show Creaking Rosey Effect',"Show the 'Creaking Rosey' effect while the full set is worn. The bonus works either way."),
+      ('set_bonus_effect','bool',True,None,None,'Show Creaky Effect',"Show the 'Creaky' effect while the full set is worn. The bonus works either way."),
     ]),
 }
 ENCHANTABILITY = 45   # rose gold's (Jake: the comical 45 for everything)
