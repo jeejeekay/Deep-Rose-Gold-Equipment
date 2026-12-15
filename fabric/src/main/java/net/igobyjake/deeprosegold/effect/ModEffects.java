@@ -14,7 +14,7 @@ public class ModEffects {
     public static final Holder<MobEffect> SET_BONUS =
             Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, SetBonus.EFFECT_ID, new SetBonusEffect());
 
-    // Deep Vision: echolocation without the armor (client/Echolocation checks for it).
+    // Deep Vision: the set bonus without the armor.
     public static final Holder<MobEffect> DEEP_VISION =
             Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, Identifier.fromNamespaceAndPath(deeprosegold.MOD_ID, "deep_vision"), new DeepVisionEffect());
 

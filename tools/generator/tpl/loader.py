@@ -141,20 +141,21 @@ def fabric_groups(m, MOD, U, wrg_groups_src):
     assert 'WITHER' not in s and 'wither' not in s, s
     return s
 
-def neo_effects(MOD, kind='creaking'):
-    dv = '' if kind != 'deep' else f'''
-    // Deep Vision: echolocation without the armor (client/Echolocation checks for it).
-    public static final DeferredHolder<MobEffect, MobEffect> DEEP_VISION = MOB_EFFECTS.register("deep_vision", DeepVisionEffect::new);
+def neo_effects(MOD, pot):
+    C, pid, cls, nm, rg = pot['id'].upper(), pot['id'], pot['cls'], pot['name'], pot['reagent'].replace('_', ' ')
+    dv = f'''
+    // {nm}: the set bonus without the armor.
+    public static final DeferredHolder<MobEffect, MobEffect> {C} = MOB_EFFECTS.register("{pid}", {cls}::new);
 
-    // Potion of Deep Vision: awkward potion + echo shard; redstone makes it last longer (times like night vision).
+    // Potion of {nm}: awkward potion + {rg}; redstone makes it last longer (times like night vision).
     public static final DeferredRegister<Potion> POTIONS = DeferredRegister.create(Registries.POTION, {MOD}.MOD_ID);
-    public static final DeferredHolder<Potion, Potion> DEEP_VISION_POTION = POTIONS.register("deep_vision",
-            () -> new Potion("deep_vision", new MobEffectInstance(DEEP_VISION, 3600)));
-    public static final DeferredHolder<Potion, Potion> LONG_DEEP_VISION_POTION = POTIONS.register("long_deep_vision",
-            () -> new Potion("deep_vision", new MobEffectInstance(DEEP_VISION, 9600)));
+    public static final DeferredHolder<Potion, Potion> {C}_POTION = POTIONS.register("{pid}",
+            () -> new Potion("{pid}", new MobEffectInstance({C}, 3600)));
+    public static final DeferredHolder<Potion, Potion> LONG_{C}_POTION = POTIONS.register("long_{pid}",
+            () -> new Potion("{pid}", new MobEffectInstance({C}, 9600)));
 '''
-    dv_imp = '' if kind != 'deep' else 'import net.minecraft.world.effect.MobEffectInstance;\nimport net.minecraft.world.item.alchemy.Potion;\n'
-    dv_reg = '' if kind != 'deep' else '\n        POTIONS.register(eventBus);'
+    dv_imp = 'import net.minecraft.world.effect.MobEffectInstance;\nimport net.minecraft.world.item.alchemy.Potion;\n'
+    dv_reg = '\n        POTIONS.register(eventBus);'
     return f'''package net.igobyjake.{MOD}.effect;
 
 import net.igobyjake.{MOD}.{MOD};
@@ -176,19 +177,20 @@ public class ModEffects {{
 }}
 '''
 
-def fabric_effects(MOD, kind='creaking'):
-    dv = '' if kind != 'deep' else f'''
-    // Deep Vision: echolocation without the armor (client/Echolocation checks for it).
-    public static final Holder<MobEffect> DEEP_VISION =
-            Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, Identifier.fromNamespaceAndPath({MOD}.MOD_ID, "deep_vision"), new DeepVisionEffect());
+def fabric_effects(MOD, pot):
+    C, pid, cls, nm, rg = pot['id'].upper(), pot['id'], pot['cls'], pot['name'], pot['reagent'].replace('_', ' ')
+    dv = f'''
+    // {nm}: the set bonus without the armor.
+    public static final Holder<MobEffect> {C} =
+            Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, Identifier.fromNamespaceAndPath({MOD}.MOD_ID, "{pid}"), new {cls}());
 
-    // Potion of Deep Vision: awkward potion + echo shard; redstone makes it last longer (times like night vision).
-    public static final Holder<Potion> DEEP_VISION_POTION = Registry.registerForHolder(BuiltInRegistries.POTION,
-            Identifier.fromNamespaceAndPath({MOD}.MOD_ID, "deep_vision"), new Potion("deep_vision", new MobEffectInstance(DEEP_VISION, 3600)));
-    public static final Holder<Potion> LONG_DEEP_VISION_POTION = Registry.registerForHolder(BuiltInRegistries.POTION,
-            Identifier.fromNamespaceAndPath({MOD}.MOD_ID, "long_deep_vision"), new Potion("deep_vision", new MobEffectInstance(DEEP_VISION, 9600)));
+    // Potion of {nm}: awkward potion + {rg}; redstone makes it last longer (times like night vision).
+    public static final Holder<Potion> {C}_POTION = Registry.registerForHolder(BuiltInRegistries.POTION,
+            Identifier.fromNamespaceAndPath({MOD}.MOD_ID, "{pid}"), new Potion("{pid}", new MobEffectInstance({C}, 3600)));
+    public static final Holder<Potion> LONG_{C}_POTION = Registry.registerForHolder(BuiltInRegistries.POTION,
+            Identifier.fromNamespaceAndPath({MOD}.MOD_ID, "long_{pid}"), new Potion("{pid}", new MobEffectInstance({C}, 9600)));
 '''
-    dv_imp = '' if kind != 'deep' else 'import net.minecraft.resources.Identifier;\nimport net.minecraft.world.effect.MobEffectInstance;\nimport net.minecraft.world.item.alchemy.Potion;\n'
+    dv_imp = 'import net.minecraft.resources.Identifier;\nimport net.minecraft.world.effect.MobEffectInstance;\nimport net.minecraft.world.item.alchemy.Potion;\n'
     return f'''package net.igobyjake.{MOD}.effect;
 
 import net.igobyjake.{MOD}.{MOD};
@@ -212,17 +214,7 @@ def neo_main(m, MOD, kind, cfg_file, br='mc/26.3'):
     if kind == 'deep':
         hook_imp = 'import net.igobyjake.{MOD}.effect.SonicCounter;\nimport net.neoforged.neoforge.event.entity.living.LivingDamageEvent;\n'.format(MOD=MOD)
         hook_reg = '        NeoForge.EVENT_BUS.addListener(' + MOD + '::afterDamage);\n'
-        brew = br != 'mc/26.3'
-        if brew:
-            hook_imp += 'import net.minecraft.world.item.Items;\nimport net.minecraft.world.item.alchemy.Potions;\nimport net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;\n'
-            hook_reg += '        NeoForge.EVENT_BUS.addListener(' + MOD + '::brewing);\n'
-        hook_fn = (f'''
-    // Potion of Deep Vision (splash and lingering versions come from the usual gunpowder / dragon's breath).
-    private static void brewing(RegisterBrewingRecipesEvent event) {{
-        event.getBuilder().addMix(Potions.AWKWARD, Items.ECHO_SHARD, ModEffects.DEEP_VISION_POTION);
-        event.getBuilder().addMix(ModEffects.DEEP_VISION_POTION, Items.REDSTONE, ModEffects.LONG_DEEP_VISION_POTION);
-    }}
-''' if brew else '') + f'''
+        hook_fn = f'''
     // Sonic counter: after the hit landed (not when a shield blocked all of it).
     private static void afterDamage(LivingDamageEvent.Post event) {{
         if (event.getOriginalDamage() > event.getBlockedDamage()) {{
@@ -239,6 +231,17 @@ def neo_main(m, MOD, kind, cfg_file, br='mc/26.3'):
         if (Deflect.tryDeflect(event.getEntity(), event.getSource())) event.setCanceled(true);
     }}
 '''
+    if br != 'mc/26.3':   # 26.3 brews from data/<mod>/recipe/brewing instead
+        pot = m['potion']; C = pot['id'].upper()
+        hook_imp += 'import net.minecraft.world.item.Items;\nimport net.minecraft.world.item.alchemy.Potions;\nimport net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;\n'
+        hook_reg += '        NeoForge.EVENT_BUS.addListener(' + MOD + '::brewing);\n'
+        hook_fn = f'''
+    // Potion of {pot['name']} (splash and lingering versions come from the usual gunpowder / dragon's breath).
+    private static void brewing(RegisterBrewingRecipesEvent event) {{
+        event.getBuilder().addMix(Potions.AWKWARD, Items.{pot['reagent'].upper()}, ModEffects.{C}_POTION);
+        event.getBuilder().addMix(ModEffects.{C}_POTION, Items.REDSTONE, ModEffects.LONG_{C}_POTION);
+    }}
+''' + hook_fn
     return f'''package net.igobyjake.{MOD};
 
 import com.mojang.logging.LogUtils;
@@ -348,20 +351,21 @@ def fabric_main(m, MOD, U, kind, sources, br='mc/26.3'):
             if (!blocked) SonicCounter.afterHurt(entity, source);
         });'''
         imp = f'import net.igobyjake.{MOD}.effect.SonicCounter;\n'
-        if br != 'mc/26.3':
-            fb = 'FabricBrewingRecipeRegistryBuilder' if br == 'mc/1.21.11' else 'FabricPotionBrewingBuilder'   # renamed in 26.1
-            hook += '''
-
-        // Potion of Deep Vision (splash and lingering versions come from the usual gunpowder / dragon's breath).
-        FB.BUILD.register(builder -> {
-            builder.addMix(Potions.AWKWARD, Items.ECHO_SHARD, ModEffects.DEEP_VISION_POTION);
-            builder.addMix(ModEffects.DEEP_VISION_POTION, Items.REDSTONE, ModEffects.LONG_DEEP_VISION_POTION);
-        });'''.replace('FB.', fb + '.')
-            imp += f'import net.fabricmc.fabric.api.registry.{fb};\nimport net.minecraft.world.item.Items;\nimport net.minecraft.world.item.alchemy.Potions;\n'
     else:
         hook = '''        // Deflect: returning false cancels the hit before any damage (shared code in effect/Deflect).
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !Deflect.tryDeflect(entity, source));'''
         imp = f'import net.igobyjake.{MOD}.effect.Deflect;\n'
+    if br != 'mc/26.3':   # 26.3 brews from data/<mod>/recipe/brewing instead
+        pot = m['potion']; C = pot['id'].upper()
+        fb = 'FabricBrewingRecipeRegistryBuilder' if br == 'mc/1.21.11' else 'FabricPotionBrewingBuilder'   # renamed in 26.1
+        hook += f'''
+
+        // Potion of {pot['name']} (splash and lingering versions come from the usual gunpowder / dragon's breath).
+        {fb}.BUILD.register(builder -> {{
+            builder.addMix(Potions.AWKWARD, Items.{pot['reagent'].upper()}, ModEffects.{C}_POTION);
+            builder.addMix(ModEffects.{C}_POTION, Items.REDSTONE, ModEffects.LONG_{C}_POTION);
+        }});'''
+        imp += f'import net.fabricmc.fabric.api.registry.{fb};\nimport net.minecraft.world.item.Items;\nimport net.minecraft.world.item.alchemy.Potions;\n'
     keys = '\n'.join(f'    private static final ResourceKey<LootTable> {t.split("/")[0].upper()}_{t.split("/")[1].upper()} =\n            ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("{t}"));' for t,_ in sources)
     mods_ = []
     for t, ch in sources:

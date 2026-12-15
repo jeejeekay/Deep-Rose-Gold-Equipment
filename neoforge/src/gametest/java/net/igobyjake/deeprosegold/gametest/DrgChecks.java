@@ -85,7 +85,7 @@ public final class DrgChecks {
     }
 
     /** Awkward potion + echo shard brews Deep Vision; redstone makes it long. */
-    public static void deepVisionBrews(GameTestHelper h) {
+    public static void potionBrews(GameTestHelper h) {
         Holder<Potion> dv = BuiltInRegistries.POTION.get(Identifier.fromNamespaceAndPath(MOD, "deep_vision")).orElseThrow();
         Holder<Potion> ldv = BuiltInRegistries.POTION.get(Identifier.fromNamespaceAndPath(MOD, "long_deep_vision")).orElseThrow();
         PotionBrewing brewing = h.getLevel().potionBrewing();
