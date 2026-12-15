@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "deeprosegold:item/deep_rose_golden_spear_pullout_5"
+  }
+}
