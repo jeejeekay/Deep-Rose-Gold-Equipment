@@ -182,8 +182,8 @@ for L in ['neoforge', 'fabric']:
     w(f'{A}/items/{P}_smithing_template.json', json.dumps({"model": {"type": "minecraft:model", "model": f"{MOD}:item/{P}_smithing_template"}}, indent=2) + '\n')
     # lang
     lang = {f"itemgroup.{MOD}.{P}_gold_group": m['name'],
-            f"item.{MOD}.{P}_gold_ingot": f"{MAT} Ingot",
-            f"item.{MOD}.{P}_smithing_template": f"{MAT.replace(' Gold', '')} Smithing Template",
+            f"item.{MOD}.{P}_gold_ingot": f"{m['word']} Rose Ingot",
+            f"item.{MOD}.{P}_smithing_template": f"{m['word']} Rose Smithing Template",
             f"effect.{MOD}.{m['effect']}": m['effect_name'],
             f"effect.{MOD}.{m['effect']}.description": m['effect_desc'],
             f"item.{MOD}.armor.set_bonus": f"Set Bonus: {m['effect_name']}",
@@ -193,7 +193,7 @@ for L in ['neoforge', 'fabric']:
             f"{MOD}.configuration.section.{MOD}.local.toml": f"{m['name']} Settings",
             f"{MOD}.configuration.section.{MOD}.local.toml.title": f"{m['name']} Settings"}
     for t in TOOLS + ['spear'] + ARMOR:
-        lang[f"item.{MOD}.{P}_golden_{t}"] = f"{MAT.replace(' Gold', '')} Golden {t.capitalize()}"
+        lang[f"item.{MOD}.{P}_golden_{t}"] = f"{m['word']} Rose {t.capitalize()}"   # Jake 2026-12-15: "Creaky Rose Sword", "Deep Rose Ingot"
     if KIND == 'deep':
         lang.update({f"effect.{MOD}.deep_vision": "Deep Vision",
                      f"effect.{MOD}.deep_vision.description": "Sense mobs through walls, like the full set's echolocation",

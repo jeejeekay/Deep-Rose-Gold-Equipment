@@ -50,7 +50,7 @@ public class deeprosegold implements ModInitializer {
             builder.addMix(ModEffects.DEEP_VISION_POTION, Items.REDSTONE, ModEffects.LONG_DEEP_VISION_POTION);
         });
 
-        // "Deep Rosey" effect while the full set is worn (checked twice a second).
+        // "Deepsight" effect while the full set is worn (checked twice a second).
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % SetBonus.CHECK_TICKS == 0) {
                 server.getPlayerList().getPlayers().forEach(SetBonus::update);

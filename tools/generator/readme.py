@@ -4,13 +4,13 @@ sys.path.insert(0, '/home/claude/sister'); from mods import MODS
 MOD, OUT = sys.argv[1], sys.argv[2]; m = MODS[MOD]
 if MOD == 'deeprosegold':
     where = 'ancient city chests, and every warden drops one'
-    bonus = '''- **Full set: Deep Rosey**
+    bonus = '''- **Full set: Deepsight**
   - *Sonic counter:* things that hurt you sometimes get a small warden sonic boom back.
   - *Echolocation:* mobs making noise glow through walls. Sneak to send out a heartbeat that outlines every mob nearby.
 - **Potion of Deep Vision:** awkward potion + echo shard. Echolocation without the armor (3:00, or 8:00 with redstone).'''
 else:
     where = 'woodland mansion chests'
-    bonus = '''- **Full set: Creaking Rosey:** hits from mobs and players sometimes do no damage at all, more often while sneaking.'''
+    bonus = '''- **Full set: Creaky:** hits from mobs and players sometimes do no damage at all, more often while sneaking.'''
 
 readme = f'''# {m['name']}
 
