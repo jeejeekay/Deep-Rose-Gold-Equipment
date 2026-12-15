@@ -5,6 +5,8 @@ MODS = {
     desc="Upgrades Rose Gold Equipment's tools and armor to deep rose gold: echo shards, the warden's sonic boom and echolocation. Requires Rose Gold Equipment.",
     hue=172, sat=0.38,   # pastel teal
     effect='deep_rosey', effect_name='Deepsight', word='Deep', effect_desc='Answers hits with a sonic boom and hears every mob nearby',
+    glint=((255,255,255),(224,255,242),(176,236,216)),   # armor shine wave: core, middle, edge
+    tex=dict(ramp='softmint', sat=1.0, light=0.0, outline=0.30, rge_outline=0.5),   # Jake 2026-12-15: soft mint, outline half RGE's
     effect_color='0x6FC9C0',
     repair='minecraft:echo_shard',
     ingot_recipe=['minecraft:echo_shard']*4 + ['rosegoldequipment:rose_gold_ingot']*4 + ['minecraft:resin_clump'],
@@ -26,6 +28,8 @@ MODS = {
     desc="Upgrades Rose Gold Equipment's tools and armor to creaking rose gold: armor that shrugs off hits like a creaking. Requires Rose Gold Equipment.",
     hue=14, sat=0.62,    # pinkish orange pastel
     effect='creaking_rosey', effect_name='Creaky', word='Creaky', effect_desc='Sometimes shrugs off a hit completely, more often while sneaking',
+    glint=((255,252,244),(255,228,214),(250,196,182)),
+    tex=dict(ramp='creakyrose', sat=1.0, light=0.0, outline=0.30, rge_outline=1.0),  # Jake 2026-12-15: rosey creamsicle, RGE's outline
     effect_color='0xF0A487',
     repair='minecraft:resin_clump',
     ingot_recipe=['minecraft:resin_clump']*4 + ['rosegoldequipment:rose_gold_ingot']*4 + ['minecraft:pale_oak_log'],
