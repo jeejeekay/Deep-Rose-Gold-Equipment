@@ -52,7 +52,7 @@ def _item_t(a, keep_wood):
             if p[3] > 0 and not (keep_wood and is_wood(p)): T[y,x] = tmap[tuple(p[:3])]
     return T
 
-def recolor_item(mod, src, dst, keep_wood=False, sat_mul=1.0, light_add=0.0, outline=0.30):
+def recolor_item(mod, src, dst, keep_wood=False, sat_mul=1.0, light_add=0.0, outline=0.30, rge_outline=0.0):
     """RGE icon tones mapped onto the ramp; edge pixels (next to transparency) get a shade between the darkest tone and
     the pixels inside them: outline = 0.06 + outline * (average of the inside neighbours), so the outline
     has several close shades that follow the shading instead of two far-apart ones."""
@@ -65,6 +65,14 @@ def recolor_item(mod, src, dst, keep_wood=False, sat_mul=1.0, light_add=0.0, out
         for x in range(W):
             if T[y,x] < 0: continue
             t = T[y,x]
+            if rge_outline and edge(y, x):
+                # RGE's own outline colour, blended towards the ramp's outline shade (rge_outline 1 = RGE's exactly)
+                inner = [T[y+dy,x+dx] for dy in (-1,0,1) for dx in (-1,0,1)
+                         if (dy or dx) and 0 <= y+dy < H and 0 <= x+dx < W and T[y+dy,x+dx] >= 0 and not edge(y+dy, x+dx)]
+                ramp_col = ramp_v(mod, 0.06 + outline * (sum(inner)/len(inner) if inner else t), sat_mul, light_add)
+                src_col = a[y,x,:3]
+                out[y,x,:3] = [int(round(src_col[i] * rge_outline + ramp_col[i] * (1 - rge_outline))) for i in range(3)]
+                continue
             if outline and edge(y, x):
                 inner = [T[y+dy,x+dx] for dy in (-1,0,1) for dx in (-1,0,1)
                          if (dy or dx) and 0 <= y+dy < H and 0 <= x+dx < W and T[y+dy,x+dx] >= 0 and not edge(y+dy, x+dx)]
@@ -86,3 +94,32 @@ def recolor_worn(mod, shading_src, mask_src, dst, sat_mul=1.0, light_add=0.0, lo
 
 RAMPS['witherrose'] = [(0.0,280,0.40,0.12),(0.2,286,0.37,0.22),(0.42,292,0.32,0.40),(0.62,299,0.28,0.53),
                        (0.8,307,0.36,0.66),(0.92,312,0.44,0.78),(1.0,316,0.52,0.88)]   # WRG netherite orchid
+
+# Chosen 2026-12-15: Creaky = the creamier creamsicle made a bit pinker ("a rosey creamsicle"); Deep = soft mint.
+RAMPS['creakyrose'] = [(0.0,2,0.40,0.24),(0.2,7,0.50,0.38),(0.42,14,0.68,0.58),(0.62,19,0.78,0.73),
+                       (0.8,27,0.74,0.84),(0.92,34,0.68,0.91),(1.0,40,0.62,0.96)]
+RAMPS['softmint'] = [(0.0,190,0.35,0.22),(0.2,180,0.35,0.35),(0.42,168,0.40,0.56),(0.62,160,0.45,0.72),
+                     (0.8,155,0.50,0.83),(0.92,150,0.50,0.90),(1.0,145,0.45,0.96)]
+
+
+GLINT_FRAMES = 24
+def glint_frames(base, colors):
+    """The armor's shine wave (same as Wither Rose Gold's): a diagonal band crosses the brighter ~45% of the worn
+    armor's pixels over 24 frames; frame 24 is empty (shown between sweeps). colors = (core, middle, edge) RGB."""
+    base = base.convert('RGBA'); W, H = base.size; px = base.load()
+    solid = [(x, y) for y in range(H) for x in range(W) if px[x, y][3] > 0]
+    L = {p: 0.299*px[p][0] + 0.587*px[p][1] + 0.114*px[p][2] for p in solid}
+    cut = sorted(L.values())[len(L) * 55 // 100]
+    core, mid, edge = [tuple(c) + (255,) for c in colors]
+    span = W + H + 12; out = []
+    for f in range(GLINT_FRAMES):
+        im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); o = im.load(); pos = -6 + span * f / GLINT_FRAMES
+        for (x, y) in solid:
+            if L[(x, y)] < cut: continue
+            d = abs((x + y) - pos)
+            if d < 0.6: o[x, y] = core
+            elif d < 1.6: o[x, y] = mid
+            elif d < 2.4 and (x + y + f) % 2 == 0: o[x, y] = edge
+        out.append(im)
+    out.append(Image.new('RGBA', (W, H), (0, 0, 0, 0)))
+    return out
