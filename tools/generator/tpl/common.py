@@ -448,3 +448,62 @@ public class DeepVisionEffect extends MobEffect {
     }
 }
 '''
+
+ARMOR_SHINE = '''package net.igobyjake.@@MOD@@.client;
+
+import net.minecraft.resources.Identifier;
+
+/**
+ * Client only: the worn armor's shine wave (the same as Wither Rose Gold's). The armor has a second layer
+ * (equipment/@@PREFIX@@_gold.json, texture @@PREFIX@@_gold_glint) holding only the glint pixels; it is swapped through
+ * @@PREFIX@@_gold_glint_0..23.png so a band sweeps across the armor over 2.4 s, once every 8 s (frame 24 is empty).
+ * Worn armor textures aren't on a texture atlas, so .mcmeta animation doesn't work for them.
+ * NeoForge: IClientItemExtensions in the client class. Fabric: mixin/EquipmentLayerRendererMixin.
+ */
+public final class ArmorShine {
+    private static final int GLINT_FRAMES = 24;
+    private static final long GLINT_FRAME_MS = 100;
+    private static final long GLINT_CYCLE_MS = 8000;
+
+    private ArmorShine() {}
+
+    /** The glint layer's texture for the current frame; any other texture is returned unchanged. */
+    public static Identifier texture(Identifier tex) {
+        String path = tex.getPath();
+        if (!path.endsWith("@@PREFIX@@_gold_glint.png")) return tex;
+        long t = System.currentTimeMillis() % GLINT_CYCLE_MS;
+        int frame = t < GLINT_FRAMES * GLINT_FRAME_MS ? (int) (t / GLINT_FRAME_MS) : GLINT_FRAMES;
+        return Identifier.fromNamespaceAndPath(tex.getNamespace(), path.replace("_glint.png", "_glint_" + frame + ".png"));
+    }
+}
+'''
+
+SHINE_MIXIN = '''package net.igobyjake.@@MOD@@.mixin;
+
+import net.igobyjake.@@MOD@@.client.ArmorShine;
+import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
+import net.minecraft.resources.Identifier;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+
+/**
+ * Client only (Fabric): picks the armor shine's current frame (see client/ArmorShine). NeoForge does this through
+ * IClientItemExtensions. require = 0: if a Minecraft update moves this call the shine stops instead of crashing.
+ */
+@Mixin(EquipmentLayerRenderer.class)
+public class EquipmentLayerRendererMixin {
+    @ModifyArg(method = "renderLayers", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;armorCutoutNoCull(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;"))
+    private Identifier @@MOD@@$shineFrame(Identifier texture) {
+        return ArmorShine.texture(texture);
+    }
+@@GLINT@@}
+'''
+SHINE_MIXIN_GLINT = '''
+    @ModifyArg(method = "renderLayers", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;armorCutoutNoCullGlint(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;"))
+    private Identifier @@MOD@@$shineFrameGlint(Identifier texture) {
+        return ArmorShine.texture(texture);
+    }
+'''
