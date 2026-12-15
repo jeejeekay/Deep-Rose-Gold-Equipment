@@ -154,9 +154,9 @@ VAN = '/home/claude/vanilla/assets/minecraft/textures'   # vanilla 26.3 textures
 T = dict(ramp=MOD, sat=0.85, light=0.10, outline=0.30) | m.get('tex', {})
 def recolor(png, wood=False):
     src = io.BytesIO(png); out = io.BytesIO()
-    retex.recolor_item_v(T['ramp'], src, out, keep_wood=wood, sat_mul=T['sat'], light_add=T['light'], outline=T['outline']); return out.getvalue()
+    retex.recolor_item(T['ramp'], src, out, keep_wood=wood, sat_mul=T['sat'], light_add=T['light'], outline=T['outline']); return out.getvalue()
 def recolor_worn(png, layer):
-    out = io.BytesIO(); retex.recolor_worn_v(T['ramp'], f'{VAN}/entity/equipment/{layer}/gold.png', io.BytesIO(png), out, T['sat'], T['light']); return out.getvalue()
+    out = io.BytesIO(); retex.recolor_worn(T['ramp'], f'{VAN}/entity/equipment/{layer}/gold.png', io.BytesIO(png), out, T['sat'], T['light']); return out.getvalue()
 RT = 'neoforge/src/main/resources/assets/rosegoldequipment/textures'
 for L in ['neoforge', 'fabric']:
     R = f'{L}/src/main/resources'
@@ -205,7 +205,7 @@ for L in ['neoforge', 'fabric']:
                      "item.minecraft.tipped_arrow.effect.deep_vision": "Arrow of Deep Vision"})
         # effect icon: vanilla's night vision eye in teal
         icon = Image.open(f'{VAN}/mob_effect/night_vision.png').convert('RGBA'); b = io.BytesIO(); icon.save(b, 'PNG')
-        out = io.BytesIO(); retex.recolor_item_v(T['ramp'], io.BytesIO(b.getvalue()), out, sat_mul=T['sat'], light_add=T['light'], outline=T['outline']); w(f'{A}/textures/mob_effect/deep_vision.png', out.getvalue())
+        out = io.BytesIO(); retex.recolor_item(T['ramp'], io.BytesIO(b.getvalue()), out, sat_mul=T['sat'], light_add=T['light'], outline=T['outline']); w(f'{A}/textures/mob_effect/deep_vision.png', out.getvalue())
         if BR == 'mc/26.3':   # 26.3: brewing is data-driven (one recipe per bottle kind)
             def brew(name, inp_item, inp_potion, reagent, out_item, out_potion):
                 w(f'{D}/recipe/brewing/{name}.json', json.dumps({"type": "minecraft:brewing",
