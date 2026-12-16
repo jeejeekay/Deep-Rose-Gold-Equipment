@@ -184,7 +184,8 @@ for L in ['neoforge', 'fabric']:
             if i == 0: w(f'{A}/textures/entity/equipment/{layer}/{P}_gold_glint.png', b_.getvalue())
     icon = Image.open(io.BytesIO(recolor(show(RGE, f'{RT}/item/rose_gold_ingot.png')))).convert('RGBA')
     eff = Image.new('RGBA', (18, 18), (0, 0, 0, 0)); eff.alpha_composite(icon, (1, 1)); b = io.BytesIO(); eff.save(b, 'PNG')
-    w(f'{A}/textures/mob_effect/{m["effect"]}.png', b.getvalue())
+    custom = f'/home/claude/sister/assets/{m["effect"]}_effect.png'   # Jake 2026-12-15: Deepsight = the original teal eye, Creaky = a creaking's face
+    w(f'{A}/textures/mob_effect/{m["effect"]}.png', open(custom, 'rb').read() if os.path.exists(custom) else b.getvalue())
     w(f'{A}/equipment/{P}_gold.json', json.dumps({"layers": {l: [{"texture": f"{MOD}:{P}_gold"}, {"texture": f"{MOD}:{P}_gold_glint"}] for l in layers}}, indent=2) + '\n')
     # item models: copy WRG's (trim-aware armor, spear) and rename
     WA = f'{L}/src/main/resources/assets/witherrosegold'
