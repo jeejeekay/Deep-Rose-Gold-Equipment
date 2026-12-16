@@ -59,6 +59,15 @@ public final class DrgChecks {
         zombie.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
         SetBonus.update(zombie);
         h.assertFalse(zombie.hasEffect(effect), "the effect should go away without the full set");
+        // Mount armor: one piece gives the mount, and whoever rides it, the bonus.
+        LivingEntity horse = (LivingEntity) h.spawn(entity("minecraft", "horse"), new BlockPos(6, 1, 6));
+        h.assertFalse(SetBonus.hasBonus(horse), "a bare horse shouldn't have the bonus");
+        horse.setItemSlot(EquipmentSlot.BODY, new ItemStack(item(MOD, "deep_rose_golden_horse_armor")));
+        h.assertTrue(SetBonus.hasBonus(horse), "horse armor should give the horse the bonus");
+        h.assertFalse(SetBonus.hasBonus(zombie), "no full set and not riding: no bonus");
+        zombie.startRiding(horse);
+        h.assertTrue(SetBonus.hasBonus(zombie), "riding an armored horse should give the rider the bonus");
+        horse.discard();
         zombie.discard();
         h.succeed();
     }

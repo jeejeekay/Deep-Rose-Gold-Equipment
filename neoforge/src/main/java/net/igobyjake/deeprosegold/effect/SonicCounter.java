@@ -33,7 +33,7 @@ public final class SonicCounter {
         Entity attacker = source.getEntity();
         if (!(attacker instanceof LivingEntity target) || attacker == victim || !target.isAlive()) return;
         if (source.is(DamageTypes.SONIC_BOOM)) return;   // no ping-pong between two sets
-        if (!SetBonus.hasFullSet(victim) || victim.distanceTo(target) > MAX_RANGE) return;
+        if (!SetBonus.hasBonus(victim) || victim.distanceTo(target) > MAX_RANGE) return;   // full set, armored mount or its rider
         long now = level.getGameTime();
         Long last = LAST_BOOM.get(victim.getUUID());
         if (last != null && now - last < DrgConfig.sonicCounterCooldown) return;
