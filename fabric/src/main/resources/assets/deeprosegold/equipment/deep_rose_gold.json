@@ -15,6 +15,16 @@
       {
         "texture": "deeprosegold:deep_rose_gold_glint"
       }
+    ],
+    "horse_body": [
+      {
+        "texture": "deeprosegold:deep_rose_gold"
+      }
+    ],
+    "nautilus_body": [
+      {
+        "texture": "deeprosegold:deep_rose_gold"
+      }
     ]
   }
 }

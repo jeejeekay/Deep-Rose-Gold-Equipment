@@ -9,6 +9,7 @@ Upgrade rose gold tools and armor to deep rose gold in a smithing table.
   - *Sonic counter:* things that hurt you sometimes get a small warden sonic boom back.
   - *Echolocation:* mobs making noise glow through walls. Sneak to send out a heartbeat that outlines every mob nearby.
 - **Potion of Deep Vision:** awkward potion + echo shard. Echolocation without the armor (3:00, or 8:00 with redstone).
+- **Horse and nautilus armor:** on a mount, that one piece gives the mount and its rider the set bonus. While it is being ridden, players within 16 blocks share the echolocation.
 
 Recipes are in JEI / EMI. Settings: Mods -> Deep Rose Gold Equipment -> Config (Fabric needs Mod Menu + Cloth Config).
 

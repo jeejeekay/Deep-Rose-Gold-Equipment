@@ -30,6 +30,10 @@ def mod_items(L, m, MOD, P, U, ver):
     for a in ARMOR:
         out.append(reg(f'{U}_GOLDEN_{a.upper()}', 'Item', f'{P}_golden_{a}',
             f'new Item(properties.humanoidArmor(ModArmorMaterials.{U}_GOLD_ARMOR_MATERIAL, ArmorType.{a.upper()})\n                    .component(DataComponents.LORE, SET_BONUS))'))
+    out.append(f'\n    // ---- Horse and nautilus armor ---- (diamond-level; worn by a mount it gives the mount and its rider the set bonus)')
+    for kind in ['horse', 'nautilus']:
+        out.append(reg(f'{U}_GOLDEN_{kind.upper()}_ARMOR', 'Item', f'{P}_golden_{kind}_armor',
+            f'new Item(properties.{kind}Armor(ModArmorMaterials.{U}_GOLD_ARMOR_MATERIAL)\n                    .component(DataComponents.LORE, SET_BONUS))'))
     tools_imp = '' if new3 else 'import net.minecraft.world.item.AxeItem;\nimport net.minecraft.world.item.HoeItem;\nimport net.minecraft.world.item.ShovelItem;\n'
     if neo:
         head = f'''package net.igobyjake.{MOD}.item;
@@ -96,7 +100,7 @@ public class ModItems {{
 
 def item_fields(U):
     f = [f'{U}_GOLD_INGOT', f'{U}_SMITHING_TEMPLATE', f'{U}_GOLDEN_SWORD', f'{U}_GOLDEN_SPEAR', f'{U}_GOLDEN_PICKAXE',
-         f'{U}_GOLDEN_SHOVEL', f'{U}_GOLDEN_AXE', f'{U}_GOLDEN_HOE'] + [f'{U}_GOLDEN_{a.upper()}' for a in ARMOR]
+         f'{U}_GOLDEN_SHOVEL', f'{U}_GOLDEN_AXE', f'{U}_GOLDEN_HOE'] + [f'{U}_GOLDEN_{a.upper()}' for a in ARMOR] + [f'{U}_GOLDEN_HORSE_ARMOR', f'{U}_GOLDEN_NAUTILUS_ARMOR']
     return f
 
 def neo_tabs(m, MOD, U):
