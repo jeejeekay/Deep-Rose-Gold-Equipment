@@ -62,11 +62,31 @@ public final class Echolocation {
         return SetBonus.hasFullSet(player) || player.hasEffect(ModEffects.DEEP_VISION);
     }
 
+    /** Players this close to a ridden mount in the mount armor share its echolocation (Jake, 2026-12-15). */
+    public static final double MOUNT_SHARE_RANGE = 16.0;
+    private static boolean mountNearby;
+    private static int mountCheck;
+
+    /**
+     * Is a horse or nautilus in the mount armor being ridden near this player (their own mount counts)? Mounts can't
+     * sneak, so while this is true the heartbeat runs all the time. Everyone's game can see what a mount wears, so
+     * each nearby player works this out for themselves; nothing is sent between players.
+     */
+    private static boolean riddenMountNearby(Minecraft mc, LocalPlayer player) {
+        for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(MOUNT_SHARE_RANGE))) {
+            if (e.isVehicle() && SetBonus.wearsMountArmor(e) && e.distanceTo(player) <= MOUNT_SHARE_RANGE) return true;
+        }
+        return false;
+    }
+
     public static void tick(Minecraft mc) {
         LocalPlayer player = mc.player;
         if (beatTimer > 0 && !(mc.isPaused())) beatTimer--;
-        boolean active = player != null && mc.level != null && DrgConfig.echolocation && canSense(player)
-                && (!DrgConfig.echolocationSneakOnly || player.isShiftKeyDown());
+        if (player == null || mc.level == null) mountNearby = false;
+        else if (--mountCheck <= 0) { mountCheck = 10; mountNearby = riddenMountNearby(mc, player); }
+        boolean mounted = mountNearby;
+        boolean active = player != null && mc.level != null && DrgConfig.echolocation && (canSense(player) || mounted)
+                && (!DrgConfig.echolocationSneakOnly || player.isShiftKeyDown() || mounted);
         if (!active) {
             GLOWS.clear();
             PULSED.clear();
@@ -76,7 +96,7 @@ public final class Echolocation {
         if (mc.isPaused()) return;
 
         // Heartbeat (only while sneaking): sound + a new ring.
-        if (player.isShiftKeyDown() && beatTimer <= 0) {
+        if ((player.isShiftKeyDown() || mounted) && beatTimer <= 0) {
             beatTimer = DrgConfig.heartbeatInterval;
             ringRadius = 0;
             ringTicks = 0;

@@ -30,11 +30,22 @@ public final class SetBonus {
         return true;
     }
 
+    /** A horse or nautilus wearing this mod's mount armor (that one piece is its whole set). */
+    public static boolean wearsMountArmor(LivingEntity entity) {
+        return entity.getItemBySlot(EquipmentSlot.BODY).is(ModTags.Items.MOUNT_ARMOR);
+    }
+
+    /** The bonus is on: the full set, an armored mount, or someone riding an armored mount. */
+    public static boolean hasBonus(LivingEntity entity) {
+        return hasFullSet(entity) || wearsMountArmor(entity)
+                || (entity.getVehicle() instanceof LivingEntity mount && wearsMountArmor(mount));
+    }
+
     /** Gives the effect while the full set is worn, and takes it away when it isn't. */
     public static void update(LivingEntity entity) {
         Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.get(EFFECT_ID).orElse(null);
         if (effect == null) return;
-        boolean wearing = DrgConfig.setBonusEffect && hasFullSet(entity);
+        boolean wearing = DrgConfig.setBonusEffect && hasBonus(entity);
         MobEffectInstance current = entity.getEffect(effect);
         if (wearing && current == null) {
             // Infinite, no particles, icon shown in the inventory and HUD.

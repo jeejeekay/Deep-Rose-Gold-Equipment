@@ -15,6 +15,8 @@ public class ModTags {
         public static final TagKey<Item> REPAIRABLE = TagKey.create(Registries.ITEM, id("@@PREFIX@@_gold_repairable"));
         /** The four armor pieces; wearing all of them turns on the set bonus. */
         public static final TagKey<Item> ARMOR = TagKey.create(Registries.ITEM, id("@@PREFIX@@_gold_armor"));
+        /** Horse and nautilus armor: one piece gives the mount, and whoever rides it, the set bonus. */
+        public static final TagKey<Item> MOUNT_ARMOR = TagKey.create(Registries.ITEM, id("@@PREFIX@@_gold_mount_armor"));
     }
 
     private static Identifier id(String path) {
@@ -117,11 +119,22 @@ public final class SetBonus {
         return true;
     }
 
+    /** A horse or nautilus wearing this mod's mount armor (that one piece is its whole set). */
+    public static boolean wearsMountArmor(LivingEntity entity) {
+        return entity.getItemBySlot(EquipmentSlot.BODY).is(ModTags.Items.MOUNT_ARMOR);
+    }
+
+    /** The bonus is on: the full set, an armored mount, or someone riding an armored mount. */
+    public static boolean hasBonus(LivingEntity entity) {
+        return hasFullSet(entity) || wearsMountArmor(entity)
+                || (entity.getVehicle() instanceof LivingEntity mount && wearsMountArmor(mount));
+    }
+
     /** Gives the effect while the full set is worn, and takes it away when it isn't. */
     public static void update(LivingEntity entity) {
         Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.get(EFFECT_ID).orElse(null);
         if (effect == null) return;
-        boolean wearing = @@Mod@@Config.setBonusEffect && hasFullSet(entity);
+        boolean wearing = @@Mod@@Config.setBonusEffect && hasBonus(entity);
         MobEffectInstance current = entity.getEffect(effect);
         if (wearing && current == null) {
             // Infinite, no particles, icon shown in the inventory and HUD.
@@ -168,7 +181,7 @@ public final class SonicCounter {
         Entity attacker = source.getEntity();
         if (!(attacker instanceof LivingEntity target) || attacker == victim || !target.isAlive()) return;
         if (source.is(DamageTypes.SONIC_BOOM)) return;   // no ping-pong between two sets
-        if (!SetBonus.hasFullSet(victim) || victim.distanceTo(target) > MAX_RANGE) return;
+        if (!SetBonus.hasBonus(victim) || victim.distanceTo(target) > MAX_RANGE) return;   // full set, armored mount or its rider
         long now = level.getGameTime();
         Long last = LAST_BOOM.get(victim.getUUID());
         if (last != null && now - last < DrgConfig.sonicCounterCooldown) return;
@@ -256,11 +269,31 @@ public final class Echolocation {
         return SetBonus.hasFullSet(player) || player.hasEffect(ModEffects.DEEP_VISION);
     }
 
+    /** Players this close to a ridden mount in the mount armor share its echolocation (Jake, 2026-12-15). */
+    public static final double MOUNT_SHARE_RANGE = 16.0;
+    private static boolean mountNearby;
+    private static int mountCheck;
+
+    /**
+     * Is a horse or nautilus in the mount armor being ridden near this player (their own mount counts)? Mounts can't
+     * sneak, so while this is true the heartbeat runs all the time. Everyone's game can see what a mount wears, so
+     * each nearby player works this out for themselves; nothing is sent between players.
+     */
+    private static boolean riddenMountNearby(Minecraft mc, LocalPlayer player) {
+        for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(MOUNT_SHARE_RANGE))) {
+            if (e.isVehicle() && SetBonus.wearsMountArmor(e) && e.distanceTo(player) <= MOUNT_SHARE_RANGE) return true;
+        }
+        return false;
+    }
+
     public static void tick(Minecraft mc) {
         LocalPlayer player = mc.player;
         if (beatTimer > 0 && !(mc.isPaused())) beatTimer--;
-        boolean active = player != null && mc.level != null && DrgConfig.echolocation && canSense(player)
-                && (!DrgConfig.echolocationSneakOnly || player.isShiftKeyDown());
+        if (player == null || mc.level == null) mountNearby = false;
+        else if (--mountCheck <= 0) { mountCheck = 10; mountNearby = riddenMountNearby(mc, player); }
+        boolean mounted = mountNearby;
+        boolean active = player != null && mc.level != null && DrgConfig.echolocation && (canSense(player) || mounted)
+                && (!DrgConfig.echolocationSneakOnly || player.isShiftKeyDown() || mounted);
         if (!active) {
             GLOWS.clear();
             PULSED.clear();
@@ -270,7 +303,7 @@ public final class Echolocation {
         if (mc.isPaused()) return;
 
         // Heartbeat (only while sneaking): sound + a new ring.
-        if (player.isShiftKeyDown() && beatTimer <= 0) {
+        if ((player.isShiftKeyDown() || mounted) && beatTimer <= 0) {
             beatTimer = DrgConfig.heartbeatInterval;
             ringRadius = 0;
             ringTicks = 0;
@@ -396,7 +429,7 @@ public final class Deflect {
     public static boolean tryDeflect(LivingEntity victim, DamageSource source) {
         if (!(victim.level() instanceof ServerLevel level)) return false;
         if (source.getEntity() == null || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
-        if (!SetBonus.hasFullSet(victim) && !victim.hasEffect(ModEffects.CREAKING)) return false;   // full set, or the Potion of Creaking
+        if (!SetBonus.hasBonus(victim) && !victim.hasEffect(ModEffects.CREAKING)) return false;   // full set, armored mount or its rider, or the Potion of Creaking
         double chance = CrgConfig.deflectChance * (victim.isCrouching() ? CrgConfig.sneakDeflectMultiplier : 1.0);
         if (victim.getRandom().nextFloat() >= chance) return false;
         level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.CREAKING_SWAY, SoundSource.PLAYERS, 1.0F, 1.0F);
