@@ -182,11 +182,17 @@ for L in ['neoforge', 'fabric']:
         for i, im in enumerate(retex.glint_frames(Image.open(io.BytesIO(worn)), m['glint'])):
             b_ = io.BytesIO(); im.save(b_, 'PNG'); w(f'{A}/textures/entity/equipment/{layer}/{P}_gold_glint_{i}.png', b_.getvalue())
             if i == 0: w(f'{A}/textures/entity/equipment/{layer}/{P}_gold_glint.png', b_.getvalue())
+    # Horse and nautilus armor: vanilla gold's shading on the ramp where RGE recoloured it; cloth and straps kept.
+    for kind in ['horse', 'nautilus']:
+        for vsrc, rsrc, dstp, lo in [(f'item/golden_{kind}_armor.png', f'item/rose_golden_{kind}_armor.png', f'item/{P}_golden_{kind}_armor.png', 0.12),
+                                     (f'entity/equipment/{kind}_body/gold.png', f'entity/equipment/{kind}_body/rose_gold.png', f'entity/equipment/{kind}_body/{P}_gold.png', 0.30)]:
+            o_ = io.BytesIO(); retex.recolor_mount(T['ramp'], f'{VAN}/{vsrc}', io.BytesIO(show(RGE, f'{RT}/{rsrc}')), o_, T['sat'], T['light'], lo); w(f'{A}/textures/{dstp}', o_.getvalue())
     icon = Image.open(io.BytesIO(recolor(show(RGE, f'{RT}/item/rose_gold_ingot.png')))).convert('RGBA')
     eff = Image.new('RGBA', (18, 18), (0, 0, 0, 0)); eff.alpha_composite(icon, (1, 1)); b = io.BytesIO(); eff.save(b, 'PNG')
-    custom = f'/home/claude/sister/assets/{m["effect"]}_effect.png'   # Jake 2026-12-15: Deepsight = the original teal eye, Creaky = a creaking's face
+    custom = f'/home/claude/sister/assets/{m["effect"]}_effect.png'   # Jake 2026-12-15: Deepsight = the original teal eye, Creaky = the orange shield (same as the Creaking potion icon; Jake preferred it to a creaking face)
     w(f'{A}/textures/mob_effect/{m["effect"]}.png', open(custom, 'rb').read() if os.path.exists(custom) else b.getvalue())
-    w(f'{A}/equipment/{P}_gold.json', json.dumps({"layers": {l: [{"texture": f"{MOD}:{P}_gold"}, {"texture": f"{MOD}:{P}_gold_glint"}] for l in layers}}, indent=2) + '\n')
+    w(f'{A}/equipment/{P}_gold.json', json.dumps({"layers": {l: [{"texture": f"{MOD}:{P}_gold"}, {"texture": f"{MOD}:{P}_gold_glint"}] for l in layers}
+        | {f'{k}_body': [{"texture": f"{MOD}:{P}_gold"}] for k in ['horse', 'nautilus']}}, indent=2) + '\n')
     # item models: copy WRG's (trim-aware armor, spear) and rename
     WA = f'{L}/src/main/resources/assets/witherrosegold'
     for f in ls(WRG, f'{WA}/items/') + ls(WRG, f'{WA}/models/item/'):
@@ -211,6 +217,7 @@ for L in ['neoforge', 'fabric']:
             f"{MOD}.configuration.section.{MOD}.local.toml.title": f"{m['name']} Settings"}
     for t in TOOLS + ['spear'] + ARMOR:
         lang[f"item.{MOD}.{P}_golden_{t}"] = f"{m['word']} Rose {t.capitalize()}"   # Jake 2026-12-15: "Creaky Rose Sword", "Deep Rose Ingot"
+    for k in ['horse', 'nautilus']: lang[f"item.{MOD}.{P}_golden_{k}_armor"] = f"{m['word']} Rose {k.capitalize()} Armor"
     PT = m['potion']; pid, pn = PT['id'], PT['name']
     lang.update({f"effect.{MOD}.{pid}": pn,
                  f"effect.{MOD}.{pid}.description": PT['desc'],
@@ -246,19 +253,20 @@ for L in ['neoforge', 'fabric']:
         "pattern": ["ATA", "ACA", "AAA"], "result": {"count": 2, "id": I(f'{P}_smithing_template')}}, indent=2) + '\n')
     w(f'{D}/recipe/{P}_gold_ingot.json', json.dumps({"type": "minecraft:crafting_shapeless",
         "ingredients": m['ingot_recipe'], "result": {"count": m['ingot_count'], "id": I(f'{P}_gold_ingot')}}, indent=2) + '\n')
-    for t in TOOLS + ['spear'] + ARMOR:
+    for t in TOOLS + ['spear'] + ARMOR + ['horse_armor', 'nautilus_armor']:
         w(f'{D}/recipe/{P}_golden_{t}_smithing.json', json.dumps({"type": "minecraft:smithing_transform",
             "addition": I(f'{P}_gold_ingot'), "base": f"rosegoldequipment:rose_golden_{t}",
             "result": {"id": I(f'{P}_golden_{t}')}, "template": I(f'{P}_smithing_template')}, indent=2) + '\n')
     # tags
     w(f'{D}/tags/item/{P}_gold_repairable.json', json.dumps({"values": [m['repair']]}, indent=2) + '\n')
     w(f'{D}/tags/item/{P}_gold_armor.json', json.dumps({"values": [I(f'{P}_golden_{a}') for a in ARMOR]}, indent=2) + '\n')
+    w(f'{D}/tags/item/{P}_gold_mount_armor.json', json.dumps({"values": [I(f'{P}_golden_horse_armor'), I(f'{P}_golden_nautilus_armor')]}, indent=2) + '\n')
     for t, tag in TOOL_TAGS.items():
         w(f'{R}/data/minecraft/tags/item/{tag}.json', json.dumps({"values": [I(f'{P}_golden_{t}')]}, indent=2) + '\n')
     # showcase
     lines = [f"# Gives every {m['name']} item and builds an armor stand wearing the full set.",
              f"# Run in a creative test world: /function {MOD}:showcase"]
-    for n in [f'{P}_gold_ingot', f'{P}_smithing_template'] + [f'{P}_golden_{t}' for t in TOOLS + ['spear'] + ARMOR]:
+    for n in [f'{P}_gold_ingot', f'{P}_smithing_template'] + [f'{P}_golden_{t}' for t in TOOLS + ['spear'] + ARMOR + ['horse_armor', 'nautilus_armor']]:
         lines.append(f"give @s {MOD}:{n}")
     slots = {"helmet": "head", "chestplate": "chest", "leggings": "legs", "boots": "feet"}
     eq = ",".join(f'{s}:{{id:"{MOD}:{P}_golden_{a}",count:1}}' for a, s in slots.items())

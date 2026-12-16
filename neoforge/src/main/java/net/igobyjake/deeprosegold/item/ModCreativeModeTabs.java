@@ -30,6 +30,8 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.DEEP_ROSE_GOLDEN_CHESTPLATE);
                         output.accept(ModItems.DEEP_ROSE_GOLDEN_LEGGINGS);
                         output.accept(ModItems.DEEP_ROSE_GOLDEN_BOOTS);
+                        output.accept(ModItems.DEEP_ROSE_GOLDEN_HORSE_ARMOR);
+                        output.accept(ModItems.DEEP_ROSE_GOLDEN_NAUTILUS_ARMOR);
                     }).build());
 
     public static void register(IEventBus eventBus) {

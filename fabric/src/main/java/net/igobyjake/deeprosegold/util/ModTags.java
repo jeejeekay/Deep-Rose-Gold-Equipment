@@ -14,6 +14,8 @@ public class ModTags {
         public static final TagKey<Item> REPAIRABLE = TagKey.create(Registries.ITEM, id("deep_rose_gold_repairable"));
         /** The four armor pieces; wearing all of them turns on the set bonus. */
         public static final TagKey<Item> ARMOR = TagKey.create(Registries.ITEM, id("deep_rose_gold_armor"));
+        /** Horse and nautilus armor: one piece gives the mount, and whoever rides it, the set bonus. */
+        public static final TagKey<Item> MOUNT_ARMOR = TagKey.create(Registries.ITEM, id("deep_rose_gold_mount_armor"));
     }
 
     private static Identifier id(String path) {

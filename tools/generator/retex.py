@@ -123,3 +123,19 @@ def glint_frames(base, colors):
         out.append(im)
     out.append(Image.new('RGBA', (W, H), (0, 0, 0, 0)))
     return out
+
+
+def recolor_mount(mod, gold_src, rge_src, dst, sat_mul=1.0, light_add=0.0, lo_t=0.30):
+    """Horse / nautilus armor (item icon or worn texture). Metal = the pixels RGE recoloured (RGE's texture differs
+    from vanilla gold's there); they get vanilla gold's shading mapped onto the ramp. Everything else (saddle cloth,
+    straps) stays as RGE / vanilla has it."""
+    g = np.array(Image.open(gold_src).convert('RGBA')).astype(float)
+    r = np.array(Image.open(rge_src).convert('RGBA'))
+    metal = (r[...,3] > 0) & np.any(r[...,:3] != g[...,:3].astype(r.dtype), axis=-1)
+    L = 0.299*g[...,0]+0.587*g[...,1]+0.114*g[...,2]
+    lo, hi = np.percentile(L[metal], 1), np.percentile(L[metal], 99.5)
+    out = r.copy()
+    for y, x in zip(*np.nonzero(metal)):
+        t = min(1, max(0, (L[y,x]-lo)/max(1,hi-lo)))
+        out[y,x,:3] = ramp_v(mod, lo_t + (1-lo_t)*t**0.8, sat_mul, light_add)
+    Image.fromarray(out).save(dst, 'PNG')

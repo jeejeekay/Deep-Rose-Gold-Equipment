@@ -56,6 +56,14 @@ public class ModItems {
             properties -> new Item(properties.humanoidArmor(ModArmorMaterials.DEEP_ROSE_GOLD_ARMOR_MATERIAL, ArmorType.BOOTS)
                     .component(DataComponents.LORE, SET_BONUS)));
 
+    // ---- Horse and nautilus armor ---- (diamond-level; worn by a mount it gives the mount and its rider the set bonus)
+    public static final DeferredItem<Item> DEEP_ROSE_GOLDEN_HORSE_ARMOR = ITEMS.registerItem("deep_rose_golden_horse_armor",
+            properties -> new Item(properties.horseArmor(ModArmorMaterials.DEEP_ROSE_GOLD_ARMOR_MATERIAL)
+                    .component(DataComponents.LORE, SET_BONUS)));
+    public static final DeferredItem<Item> DEEP_ROSE_GOLDEN_NAUTILUS_ARMOR = ITEMS.registerItem("deep_rose_golden_nautilus_armor",
+            properties -> new Item(properties.nautilusArmor(ModArmorMaterials.DEEP_ROSE_GOLD_ARMOR_MATERIAL)
+                    .component(DataComponents.LORE, SET_BONUS)));
+
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
     }

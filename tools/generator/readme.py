@@ -13,6 +13,9 @@ else:
     bonus = '''- **Full set: Creaky:** hits from mobs and players sometimes do no damage at all, more often while sneaking.
 - **Potion of Creaking:** awkward potion + resin brick. The deflect without the armor (3:00, or 8:00 with redstone).'''
 
+mount = "- **Horse and nautilus armor:** on a mount, that one piece gives the mount and its rider the set bonus."
+if 'Deepsight' in bonus:
+    mount += " While it is being ridden, players within 16 blocks share the echolocation."
 readme = f'''# {m['name']}
 
 A sister mod to [Rose Gold Equipment](https://github.com/jeejeekay/rose-gold-equipment), which must be installed too.
@@ -21,6 +24,7 @@ Upgrade rose gold tools and armor to {m['name'].replace(' Equipment', '').lower(
 - **Smithing template:** found in {where}.
 - **Tools and armor:** diamond strength with rose gold's mining speed and enchantability.
 {bonus}
+{mount}
 
 Recipes are in JEI / EMI. Settings: Mods -> {m['name']} -> Config (Fabric needs Mod Menu + Cloth Config).
 
